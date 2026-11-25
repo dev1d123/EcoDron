@@ -80,6 +80,10 @@ namespace EcoDron.EditorTools
                 {
                     Level1GreyboxBuilder.BuildLevel1GreyboxScene();
                 }
+                else if (spec.levelId == "3.1")
+                {
+                    Level3RiverBuilder.BuildLevel3RiverScene();
+                }
                 else
                 {
                     BuildSingleLevelScene(spec.scenarioId, spec.levelId, spec.scenePath);
@@ -156,6 +160,14 @@ namespace EcoDron.EditorTools
             sessionSo.FindProperty("levelRouteSceneName").stringValue = "03_LevelRoute";
             sessionSo.FindProperty("showDebugOverlay").boolValue = true;
             sessionSo.ApplyModifiedPropertiesWithoutUndo();
+
+            // Apply Level Skybox & Atmosphere from LevelDataSO if configured
+            string levelAssetName = $"Level_{levelId.Replace('.', '_')}.asset";
+            LevelDataSO levelData = AssetDatabase.LoadAssetAtPath<LevelDataSO>($"Assets/_Project/Data/Levels/{levelAssetName}");
+            if (levelData != null)
+            {
+                LevelSkyboxAssigner.ApplyAtmosphereToCurrentScene(levelData);
+            }
 
             EditorSceneManager.SaveScene(scene, scenePath);
         }
