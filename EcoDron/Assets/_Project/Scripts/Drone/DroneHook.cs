@@ -23,28 +23,47 @@ namespace EcoDron.Drone
         [Tooltip("Minimum reach of the robotic arm (meters)")]
         [SerializeField] private float minReach = 0.35f;
 
-        [Tooltip("Speed of arm aiming towards mouse (smooth damp time)")]
-        [SerializeField] private float armAimSmoothTime = 0.05f;
+        [Tooltip("Target smoothing time for mechanical arm aim (higher = heavier, more mechanical lag)")]
+        [SerializeField] private float armAimSmoothTime = 0.16f;
 
-        [Tooltip("Allow telescopic reach scaling beyond natural 3D arm length (DISABLED: Arm is 100% rigid)")]
-        [SerializeField] private bool allowTelescopicExtension = false;
+        [Tooltip("Mechanical servo angular lerp speed for shoulder, elbow, and wrist joints")]
+        [SerializeField] private float armJointLerpSpeed = 9.0f;
 
-        [Header("Mouse Wheel Winch & Nudge")]
-        [Tooltip("Sensitivity of the mouse scroll wheel to extend/retract arm reach")]
-        [SerializeField] private float mouseScrollSensitivity = 0.8f;
-
-        [Tooltip("Speed of extending/retracting with Arrow Keys (m/s)")]
+        [Header("Arrow Key Fine Nudge")]
+        [Tooltip("Speed of fine arm offset with Arrow Keys (m/s)")]
         [SerializeField] private float arrowNudgeSpeed = 2.5f;
 
         [Header("Claw & Fingers Configuration")]
+        [Tooltip("Uniform visual scale multiplier for the claw assembly (wrist + 3 fingers) for 2.5D visibility")]
+        [SerializeField, Range(0.5f, 4.0f)] private float clawScale = 2.2f;
+
+        [Tooltip("Additional scale multiplier applied to each of the 3 claw fingers")]
+        [SerializeField, Range(0.5f, 2.5f)] private float fingerScale = 1.15f;
+
         [Tooltip("Outward rotation angle of each claw finger when open (degrees)")]
         [SerializeField] private float fingerOpenAngle = 68f;
+
+        [Tooltip("Slight outward angle of each claw finger when gripping cargo so fingers hug the handle")]
+        [SerializeField] private float fingerHoldAngle = 18f;
 
         [Tooltip("Speed of opening/closing fingers animation")]
         [SerializeField] private float fingerAnimationSpeed = 16f;
 
-        [Tooltip("Detection radius around claw to grab cargo")]
-        [SerializeField] private float grabRadius = 1.8f;
+        [Tooltip("Detection radius around claw grip socket to grab cargo")]
+        [SerializeField] private float grabRadius = 1.9f;
+
+        [Header("Polished Cargo Hold Physics")]
+        [Tooltip("Spring stiffness pulling grabbed cargo into the claw grip socket")]
+        [SerializeField] private float holdPositionStiffness = 28f;
+
+        [Tooltip("How firmly the cargo tracks the claw velocity (higher = less lag)")]
+        [SerializeField] private float holdVelocityDamping = 18f;
+
+        [Tooltip("Maximum subtle pendulum swing tilt (degrees) while flying with cargo")]
+        [SerializeField] private float maxCargoSwingTilt = 16f;
+
+        [Tooltip("Rotation stabilization speed for held cargo")]
+        [SerializeField] private float holdRotationSpeed = 10f;
 
         [Header("Mouse Fling / Slingshot Mechanics")]
         [Tooltip("Multiplier for throwing cargo with mouse flick velocity upon release")]
@@ -70,6 +89,7 @@ namespace EcoDron.Drone
         private Transform shoulderPivot;
         private Transform elbowPivot;
         private Transform wristPivot;
+        private Transform clawGripSocket;
         private List<FingerRig> fingerRigs = new List<FingerRig>();
 
         // Rest orientations & vectors
@@ -85,8 +105,7 @@ namespace EcoDron.Drone
         private float naturalTotalReach = 1.29f;
 
         private float currentClawOpenAmount = 0f; // 0 = closed, 1 = open
-        private float targetReachDistance = 2.4f;
-        private float currentReachDistance = 2.4f;
+        private GrabbableObject previousHoveredCargo = null;
 
         private Vector3 desiredArmTarget;
         private Vector3 currentArmTarget;
@@ -100,7 +119,13 @@ namespace EcoDron.Drone
 
         private Camera mainCamera;
         private Rigidbody droneRb;
-        private ConfigurableJoint currentCargoJoint;
+        private DroneController droneController;
+        private Collider[] droneColliders;
+        private Collider[] heldCargoColliders;
+        private Vector3 prevDroneVelocity;
+        private Vector3 smoothedCargoAccel;
+
+        private bool Is3DMode => droneController != null && droneController.IsFull3DFlight;
 
         private LineRenderer aimingLaser;
         private Renderer ledRingRenderer;
@@ -109,7 +134,7 @@ namespace EcoDron.Drone
         public bool IsHoldingCargo => attachedCargo != null;
         public float AttachedCargoMass => (attachedCargo != null && attachedCargo.Rigidbody != null) ? attachedCargo.Rigidbody.mass : 0f;
         public GrabbableObject AttachedCargo => attachedCargo;
-        public Vector3 ClawPosition => wristPivot != null ? wristPivot.position : transform.position;
+        public Vector3 ClawPosition => clawGripSocket != null ? clawGripSocket.position : (wristPivot != null ? wristPivot.position : transform.position);
 
         private class FingerRig
         {
@@ -121,6 +146,8 @@ namespace EcoDron.Drone
         private void Awake()
         {
             droneRb = GetComponent<Rigidbody>();
+            droneController = GetComponent<DroneController>();
+            droneColliders = GetComponentsInChildren<Collider>(true);
             mainCamera = Camera.main;
             targetZ = transform.position.z;
 
@@ -133,7 +160,7 @@ namespace EcoDron.Drone
         {
             if (shoulderPivot != null)
             {
-                currentArmTarget = shoulderPivot.position + Vector3.down * currentReachDistance;
+                currentArmTarget = shoulderPivot.position + Vector3.down * maxReach;
                 desiredArmTarget = currentArmTarget;
                 prevMouseWorldPos = currentArmTarget;
             }
@@ -141,11 +168,53 @@ namespace EcoDron.Drone
 
         private void FixedUpdate()
         {
-            // Continuously update joint anchor to track the moving claw in physics
-            if (currentCargoJoint != null && wristPivot != null)
+            UpdateHeldCargoPhysics();
+        }
+
+        private void UpdateHeldCargoPhysics()
+        {
+            if (attachedCargo == null || attachedCargo.Rigidbody == null) return;
+
+            Rigidbody cargoRb = attachedCargo.Rigidbody;
+            Vector3 socketPos = ClawPosition;
+
+            // Keep the cargo's AttachPoint centered right inside the 3 claw fingers
+            Vector3 attachOffset = attachedCargo.AttachPoint.position - attachedCargo.transform.position;
+            Vector3 targetBodyPos = socketPos - attachOffset;
+            Vector3 posError = targetBodyPos - cargoRb.position;
+
+            Vector3 droneVel = Vector3.zero;
+            if (droneRb != null)
             {
-                currentCargoJoint.anchor = transform.InverseTransformPoint(wristPivot.position);
+#if UNITY_6000_0_OR_NEWER
+                droneVel = droneRb.linearVelocity;
+#else
+                droneVel = droneRb.velocity;
+#endif
             }
+
+            // Compute subtle drone acceleration for natural pendulum swing tilt
+            Vector3 rawAccel = (droneVel - prevDroneVelocity) / Mathf.Max(0.0001f, Time.fixedDeltaTime);
+            prevDroneVelocity = droneVel;
+            smoothedCargoAccel = Vector3.Lerp(smoothedCargoAccel, Vector3.ClampMagnitude(rawAccel, 14f), Time.fixedDeltaTime * 6f);
+
+            // Feed-forward drone velocity + crisp spring-damper pull into grip pocket
+            Vector3 desiredVel = droneVel + posError * holdPositionStiffness;
+            if (!Is3DMode) desiredVel.z = 0f;
+
+#if UNITY_6000_0_OR_NEWER
+            cargoRb.linearVelocity = Vector3.Lerp(cargoRb.linearVelocity, desiredVel, Mathf.Clamp01(holdVelocityDamping * Time.fixedDeltaTime));
+#else
+            cargoRb.velocity = Vector3.Lerp(cargoRb.velocity, desiredVel, Mathf.Clamp01(holdVelocityDamping * Time.fixedDeltaTime));
+#endif
+
+            // Stabilize cargo rotation upright with gentle swing opposite to horizontal acceleration
+            float swingRoll = Mathf.Clamp(smoothedCargoAccel.x * 1.4f, -maxCargoSwingTilt, maxCargoSwingTilt);
+            float swingPitch = Is3DMode ? Mathf.Clamp(-smoothedCargoAccel.z * 1.4f, -maxCargoSwingTilt, maxCargoSwingTilt) : 0f;
+            Quaternion targetRot = Quaternion.Euler(swingPitch, cargoRb.rotation.eulerAngles.y, swingRoll);
+            Quaternion smoothedRot = Quaternion.Slerp(cargoRb.rotation, targetRot, Mathf.Clamp01(holdRotationSpeed * Time.fixedDeltaTime));
+            cargoRb.MoveRotation(smoothedRot);
+            cargoRb.angularVelocity *= 0.85f;
         }
 
         /// <summary>
@@ -191,8 +260,6 @@ namespace EcoDron.Drone
             naturalTotalReach = naturalUpperArmLength + naturalForearmLength;
             maxReach = naturalTotalReach;
             minReach = Mathf.Min(minReach, naturalTotalReach * 0.35f);
-            targetReachDistance = Mathf.Clamp(targetReachDistance, minReach, maxReach);
-            currentReachDistance = targetReachDistance;
 
             // 2. Create Shoulder Pivot
             GameObject shoulderObj = new GameObject("Arm_ShoulderPivot");
@@ -288,7 +355,53 @@ namespace EcoDron.Drone
                 fingerRigs.Add(rig);
             }
 
-            Debug.Log($"<b><color=#00FF7F>[DroneHook]</color></b> Brazo robótico 3D auto-rigged con éxito: hombro, codo, muñeca y {fingerRigs.Count} dedos de garra.");
+            // 9. Build exact Claw Grip Socket at the center of the 3 fingers' grip pocket
+            Vector3 gripCenter = Vector3.zero;
+            int gripSamples = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                if (map.TryGetValue($"Claw_RubberPad_{i}", out Transform padT))
+                {
+                    Renderer r = padT.GetComponent<Renderer>();
+                    gripCenter += r != null ? r.bounds.center : padT.position;
+                    gripSamples++;
+                }
+                else if (map.TryGetValue($"Claw_Hook_{i}", out Transform hookT))
+                {
+                    Renderer r = hookT.GetComponent<Renderer>();
+                    gripCenter += r != null ? r.bounds.center : hookT.position;
+                    gripSamples++;
+                }
+            }
+            if (gripSamples > 0) gripCenter /= gripSamples;
+            else gripCenter = wristPos + initialWristForwardVector * 0.18f;
+
+            GameObject socketObj = new GameObject("Claw_GripSocket");
+            socketObj.transform.position = gripCenter;
+            socketObj.transform.rotation = wristPivot.rotation;
+            socketObj.transform.SetParent(wristPivot, true);
+            clawGripSocket = socketObj.transform;
+
+            ApplyClawScale();
+
+            Debug.Log($"<b><color=#00FF7F>[DroneHook]</color></b> Brazo robótico 3D auto-rigged con éxito: hombro, codo, muñeca y {fingerRigs.Count} dedos de garra (escala garra: {clawScale:F2}x, dedos: {fingerScale:F2}x).");
+        }
+
+        private void ApplyClawScale()
+        {
+            if (wristPivot != null)
+            {
+                wristPivot.localScale = Vector3.one * clawScale;
+            }
+
+            for (int i = 0; i < fingerRigs.Count; i++)
+            {
+                var rig = fingerRigs[i];
+                if (rig != null && rig.pivot != null)
+                {
+                    rig.pivot.localScale = Vector3.one * fingerScale;
+                }
+            }
         }
 
         private Vector3 GetWorldCenter(Dictionary<string, Transform> map, string key, Vector3 fallback)
@@ -321,6 +434,7 @@ namespace EcoDron.Drone
 
         private void Update()
         {
+            ApplyClawScale();
             UpdateMouseCoordinates();
             HandlePlayerInputs();
             SolveArmInverseKinematics();
@@ -340,12 +454,27 @@ namespace EcoDron.Drone
             mouseScreenPos = Input.mousePosition;
 #endif
 
-            Plane plane = new Plane(Vector3.forward, new Vector3(0f, 0f, targetZ));
+            Plane plane;
+            if (Is3DMode)
+            {
+                // Use a plane facing the camera through the drone (works for 2.5D, 3rd person, isometric & top-down)
+                Vector3 planeNormal = -mainCamera.transform.forward;
+                Vector3 anchorPoint = shoulderPivot != null ? shoulderPivot.position + Vector3.down * 0.8f : transform.position;
+                plane = new Plane(planeNormal, anchorPoint);
+            }
+            else
+            {
+                plane = new Plane(Vector3.forward, new Vector3(0f, 0f, targetZ));
+            }
+
             Ray ray = mainCamera.ScreenPointToRay(mouseScreenPos);
             if (plane.Raycast(ray, out float enter))
             {
                 mouseWorldPos = ray.GetPoint(enter);
-                mouseWorldPos.z = targetZ;
+                if (!Is3DMode)
+                {
+                    mouseWorldPos.z = targetZ;
+                }
 
                 if (Time.deltaTime > 0.0001f)
                 {
@@ -358,42 +487,27 @@ namespace EcoDron.Drone
 
         private void HandlePlayerInputs()
         {
-            // 1. Mouse Scroll Wheel: Winch reach extend/retract
-            float scrollDelta = 0f;
-#if ENABLE_INPUT_SYSTEM
-            if (Mouse.current != null)
-            {
-                scrollDelta = Mouse.current.scroll.ReadValue().y;
-                if (Mathf.Abs(scrollDelta) > 0.01f) scrollDelta = Mathf.Sign(scrollDelta) * 0.5f;
-            }
-#else
-            scrollDelta = Input.GetAxis("Mouse ScrollWheel");
-#endif
-            if (Mathf.Abs(scrollDelta) > 0.001f)
-            {
-                targetReachDistance -= scrollDelta * mouseScrollSensitivity;
-                targetReachDistance = Mathf.Clamp(targetReachDistance, minReach, maxReach);
-            }
-            currentReachDistance = Mathf.Lerp(currentReachDistance, targetReachDistance, Time.deltaTime * 10f);
-
-            // 2. Arrow Keys: Fine-tune arm offset
+            // 1. Arrow Keys: Fine-tune arm offset (disabled in 3D mode where arrows also steer)
             float arrowX = 0f;
             float arrowY = 0f;
-#if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null)
+            if (!Is3DMode)
             {
-                var k = Keyboard.current;
-                if (k.upArrowKey.isPressed) arrowY += 1f;
-                if (k.downArrowKey.isPressed) arrowY -= 1f;
-                if (k.leftArrowKey.isPressed) arrowX -= 1f;
-                if (k.rightArrowKey.isPressed) arrowX += 1f;
-            }
+#if ENABLE_INPUT_SYSTEM
+                if (Keyboard.current != null)
+                {
+                    var k = Keyboard.current;
+                    if (k.upArrowKey.isPressed) arrowY += 1f;
+                    if (k.downArrowKey.isPressed) arrowY -= 1f;
+                    if (k.leftArrowKey.isPressed) arrowX -= 1f;
+                    if (k.rightArrowKey.isPressed) arrowX += 1f;
+                }
 #else
-            if (Input.GetKey(KeyCode.UpArrow)) arrowY += 1f;
-            if (Input.GetKey(KeyCode.DownArrow)) arrowY -= 1f;
-            if (Input.GetKey(KeyCode.LeftArrow)) arrowX -= 1f;
-            if (Input.GetKey(KeyCode.RightArrow)) arrowX += 1f;
+                if (Input.GetKey(KeyCode.UpArrow)) arrowY += 1f;
+                if (Input.GetKey(KeyCode.DownArrow)) arrowY -= 1f;
+                if (Input.GetKey(KeyCode.LeftArrow)) arrowX -= 1f;
+                if (Input.GetKey(KeyCode.RightArrow)) arrowX += 1f;
 #endif
+            }
             directionalOffset.x += arrowX * arrowNudgeSpeed * Time.deltaTime;
             directionalOffset.y += arrowY * arrowNudgeSpeed * Time.deltaTime;
             directionalOffset.x = Mathf.Clamp(directionalOffset.x, -2.5f, 2.5f);
@@ -402,30 +516,48 @@ namespace EcoDron.Drone
             if (Mathf.Abs(arrowX) < 0.01f) directionalOffset.x = Mathf.MoveTowards(directionalOffset.x, 0f, Time.deltaTime * 1.5f);
             if (Mathf.Abs(arrowY) < 0.01f) directionalOffset.y = Mathf.MoveTowards(directionalOffset.y, 0f, Time.deltaTime * 1.5f);
 
-            // 3. Claw Actions: Space or Left-Click opens, Right-Click closes
-            bool openInput = false;
-            bool closeInput = false;
+            // 3. Smart Claw Actions:
+            // - Holding cargo: Left-Click / F (or Space in 2.5D) releases immediately
+            // - Hovering highlighted cargo: 1-click grabs immediately (no awkward double-click)
+            // - Empty air: Left-Click toggles open/close, Right-Click closes
+            bool primaryPressed = false;
+            bool secondaryPressed = false;
 
 #if ENABLE_INPUT_SYSTEM
             var m = Mouse.current;
             var kb = Keyboard.current;
-            if ((kb != null && kb.spaceKey.wasPressedThisFrame) || (m != null && m.leftButton.wasPressedThisFrame))
-            {
-                if (isClawOpen && attachedCargo == null) closeInput = true;
-                else openInput = true;
-            }
-            if (m != null && m.rightButton.wasPressedThisFrame) closeInput = true;
+            bool keyToggle = Is3DMode
+                ? (kb != null && kb.fKey.wasPressedThisFrame)
+                : (kb != null && kb.spaceKey.wasPressedThisFrame);
+
+            primaryPressed = keyToggle || (m != null && m.leftButton.wasPressedThisFrame);
+            secondaryPressed = (m != null && m.rightButton.wasPressedThisFrame);
 #else
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
-            {
-                if (isClawOpen && attachedCargo == null) closeInput = true;
-                else openInput = true;
-            }
-            if (Input.GetMouseButtonDown(1)) closeInput = true;
+            bool keyToggle = Is3DMode ? Input.GetKeyDown(KeyCode.F) : Input.GetKeyDown(KeyCode.Space);
+            primaryPressed = keyToggle || Input.GetMouseButtonDown(0);
+            secondaryPressed = Input.GetMouseButtonDown(1);
 #endif
 
-            if (openInput) OpenClaw();
-            else if (closeInput) CloseClaw();
+            if (primaryPressed)
+            {
+                if (attachedCargo != null)
+                {
+                    OpenClaw();
+                }
+                else if (hoveredCargo != null)
+                {
+                    CloseClaw();
+                }
+                else
+                {
+                    if (isClawOpen) CloseClaw();
+                    else OpenClaw();
+                }
+            }
+            else if (secondaryPressed)
+            {
+                CloseClaw();
+            }
         }
 
         /// <summary>
@@ -438,9 +570,12 @@ namespace EcoDron.Drone
 
             Vector3 shoulderPos = shoulderPivot.position;
 
-            // Direction from shoulder to mouse cursor on the 2.5D plane
+            // Direction from shoulder to mouse cursor
             Vector3 aimDir = mouseWorldPos - shoulderPos;
-            aimDir.z = 0f;
+            if (!Is3DMode)
+            {
+                aimDir.z = 0f;
+            }
 
             float dist = aimDir.magnitude;
             if (dist > maxReach) aimDir = aimDir.normalized * maxReach;
@@ -451,18 +586,34 @@ namespace EcoDron.Drone
 
             // Direct player mouse aim (NO MAGNET EFFECT - 100% free manual control)
             desiredArmTarget = shoulderPos + aimDir + directionalOffset;
-            desiredArmTarget.z = targetZ;
+            if (!Is3DMode)
+            {
+                desiredArmTarget.z = targetZ;
+            }
 
-            // Check hovered cargo within grab radius for visual laser feedback only (NO PULL / NO MAGNET)
-            hoveredCargo = FindNearestGrabbable(wristPivot.position, grabRadius);
+            // Check hovered cargo within grab radius & activate target highlight
+            GrabbableObject nextHovered = (attachedCargo == null) ? FindNearestGrabbable(ClawPosition, grabRadius) : null;
+            if (nextHovered != previousHoveredCargo)
+            {
+                if (previousHoveredCargo != null) previousHoveredCargo.SetTargeted(false);
+                if (nextHovered != null) nextHovered.SetTargeted(true);
+                previousHoveredCargo = nextHovered;
+            }
+            hoveredCargo = nextHovered;
 
             // Smooth target position
             currentArmTarget = Vector3.SmoothDamp(currentArmTarget, desiredArmTarget, ref armTargetVelocity, armAimSmoothTime);
-            currentArmTarget.z = targetZ;
+            if (!Is3DMode)
+            {
+                currentArmTarget.z = targetZ;
+            }
 
-            // 2D Planar IK calculation (Fixed natural rigid length - NO STRETCHING)
+            // 2-Bone IK calculation (Fixed natural rigid length - NO STRETCHING)
             Vector3 targetDelta = currentArmTarget - shoulderPos;
-            targetDelta.z = 0f;
+            if (!Is3DMode)
+            {
+                targetDelta.z = 0f;
+            }
             float targetDist = targetDelta.magnitude;
             if (targetDist < 0.01f) return;
 
@@ -474,24 +625,37 @@ namespace EcoDron.Drone
 
             // Law of Cosines:
             float cosAlpha = Mathf.Clamp((l1 * l1 + d * d - l2 * l2) / (2f * l1 * d), -1f, 1f);
-            float cosBeta = Mathf.Clamp((l1 * l1 + l2 * l2 - d * d) / (2f * l1 * l2), -1f, 1f);
-
             float alpha = Mathf.Acos(cosAlpha) * Mathf.Rad2Deg;
-            float beta = Mathf.Acos(cosBeta) * Mathf.Rad2Deg;
 
             // 1. Shoulder alignment using FromToRotation (Locked at 1.0 scale)
-            Vector3 targetUpperArmDir = Quaternion.Euler(0, 0, -alpha) * targetDelta.normalized;
-            shoulderPivot.rotation = Quaternion.FromToRotation(initialUpperArmVector.normalized, targetUpperArmDir) * initialShoulderWorldRot;
-            shoulderPivot.localScale = Vector3.one;
+            Vector3 bendAxis = Vector3.forward;
+            if (Is3DMode)
+            {
+                bendAxis = Vector3.Cross(targetDelta.normalized, Vector3.up);
+                if (bendAxis.sqrMagnitude < 0.001f) bendAxis = transform.right;
+                bendAxis.Normalize();
+            }
+
+            Vector3 targetUpperArmDir = Quaternion.AngleAxis(-alpha, bendAxis) * targetDelta.normalized;
+            Quaternion desiredShoulderRot = Quaternion.FromToRotation(initialUpperArmVector.normalized, targetUpperArmDir) * initialShoulderWorldRot;
 
             // 2. Elbow alignment bending towards wrist target (Locked at 1.0 scale)
             Vector3 currentElbowPos = shoulderPos + targetUpperArmDir * l1;
             Vector3 targetForearmDir = (currentArmTarget - currentElbowPos).normalized;
-            elbowPivot.rotation = Quaternion.FromToRotation(initialForearmVector.normalized, targetForearmDir) * initialElbowWorldRot;
-            elbowPivot.localScale = Vector3.one;
+            Quaternion desiredElbowRot = Quaternion.FromToRotation(initialForearmVector.normalized, targetForearmDir) * initialElbowWorldRot;
 
             // 3. Wrist alignment pointing towards target
-            wristPivot.rotation = Quaternion.FromToRotation(initialWristForwardVector, targetForearmDir) * initialWristWorldRot;
+            Quaternion desiredWristRot = Quaternion.FromToRotation(initialWristForwardVector, targetForearmDir) * initialWristWorldRot;
+
+            // Mechanical servo Slerp so joints feel weighty and robotic instead of 1:1 mouse snapping
+            float jointLerpT = 1f - Mathf.Exp(-armJointLerpSpeed * Time.deltaTime);
+            shoulderPivot.rotation = Quaternion.Slerp(shoulderPivot.rotation, desiredShoulderRot, jointLerpT);
+            shoulderPivot.localScale = Vector3.one;
+
+            elbowPivot.rotation = Quaternion.Slerp(elbowPivot.rotation, desiredElbowRot, jointLerpT);
+            elbowPivot.localScale = Vector3.one;
+
+            wristPivot.rotation = Quaternion.Slerp(wristPivot.rotation, desiredWristRot, jointLerpT);
         }
 
         /// <summary>
@@ -499,7 +663,7 @@ namespace EcoDron.Drone
         /// </summary>
         private void AnimateClawFingers()
         {
-            float targetOpen = isClawOpen ? 1.0f : 0.0f;
+            float targetOpen = isClawOpen ? 1.0f : (attachedCargo != null ? (fingerHoldAngle / Mathf.Max(1f, fingerOpenAngle)) : 0.0f);
             currentClawOpenAmount = Mathf.MoveTowards(currentClawOpenAmount, targetOpen, Time.deltaTime * fingerAnimationSpeed);
 
             Quaternion wristDelta = (wristPivot != null) ? (wristPivot.rotation * Quaternion.Inverse(initialWristWorldRot)) : Quaternion.identity;
@@ -526,9 +690,8 @@ namespace EcoDron.Drone
         {
             isClawOpen = false;
 
-            // Grab nearest cargo if within reach
-            Vector3 searchPos = wristPivot != null ? wristPivot.position : transform.position;
-            GrabbableObject candidate = hoveredCargo ?? FindNearestGrabbable(searchPos, grabRadius);
+            // Grab nearest cargo if within reach of the claw grip pocket
+            GrabbableObject candidate = hoveredCargo ?? FindNearestGrabbable(ClawPosition, grabRadius);
             if (candidate != null)
             {
                 AttachCargo(candidate);
@@ -560,42 +723,61 @@ namespace EcoDron.Drone
 
         private void AttachCargo(GrabbableObject cargo)
         {
+            if (previousHoveredCargo != null)
+            {
+                previousHoveredCargo.SetTargeted(false);
+                previousHoveredCargo = null;
+            }
+            hoveredCargo = null;
+
             attachedCargo = cargo;
-            cargo.OnGrabbed(wristPivot);
+            cargo.OnGrabbed(clawGripSocket != null ? clawGripSocket : wristPivot);
 
-            currentCargoJoint = gameObject.AddComponent<ConfigurableJoint>();
-            currentCargoJoint.connectedBody = cargo.Rigidbody;
-            currentCargoJoint.autoConfigureConnectedAnchor = false;
-            currentCargoJoint.anchor = transform.InverseTransformPoint(wristPivot.position);
-            currentCargoJoint.connectedAnchor = cargo.transform.InverseTransformPoint(cargo.AttachPoint.position);
+            // Disable gravity on the cargo while held (the drone simulates the payload weight)
+            // and ignore drone <-> cargo collisions so the claw holds it cleanly with zero jitter
+            if (cargo.Rigidbody != null)
+            {
+                cargo.Rigidbody.useGravity = false;
+                cargo.Rigidbody.angularVelocity = Vector3.zero;
+            }
 
-            currentCargoJoint.xMotion = ConfigurableJointMotion.Limited;
-            currentCargoJoint.yMotion = ConfigurableJointMotion.Limited;
-            currentCargoJoint.zMotion = ConfigurableJointMotion.Locked;
-            currentCargoJoint.angularXMotion = ConfigurableJointMotion.Limited;
-            currentCargoJoint.angularYMotion = ConfigurableJointMotion.Locked;
-            currentCargoJoint.angularZMotion = ConfigurableJointMotion.Limited;
+            heldCargoColliders = cargo.GetComponentsInChildren<Collider>(true);
+            SetDroneCargoCollisionIgnored(true);
 
-            SoftJointLimit linearLimit = new SoftJointLimit { limit = 0.05f };
-            currentCargoJoint.linearLimit = linearLimit;
-            SoftJointLimitSpring linearSpring = new SoftJointLimitSpring { spring = 500f, damper = 30f };
-            currentCargoJoint.linearLimitSpring = linearSpring;
+            if (droneRb != null)
+            {
+#if UNITY_6000_0_OR_NEWER
+                prevDroneVelocity = droneRb.linearVelocity;
+#else
+                prevDroneVelocity = droneRb.velocity;
+#endif
+            }
+            smoothedCargoAccel = Vector3.zero;
 
-            SoftJointLimit angularLimit = new SoftJointLimit { limit = 25f };
-            currentCargoJoint.angularYLimit = angularLimit;
-            currentCargoJoint.angularZLimit = angularLimit;
+            // Tactile weight droop dip on the drone when latching onto cargo
+            if (droneController != null)
+            {
+                float cargoMass = cargo.Rigidbody != null ? cargo.Rigidbody.mass : 1.5f;
+                droneController.TriggerWeightDroop(cargoMass);
+            }
 
-            Debug.Log($"<b><color=#00E5FF>[DroneHook]</color></b> Objeto sujetado con garras mecánicas: [{cargo.name}]");
+            Debug.Log($"<b><color=#00E5FF>[DroneHook]</color></b> Objeto sujetado firmemente en la garra: [{cargo.name}]");
         }
 
         private void ReleaseAttachedCargo()
         {
             if (attachedCargo != null)
             {
+                SetDroneCargoCollisionIgnored(false);
+                heldCargoColliders = null;
+
                 attachedCargo.OnReleased();
 
                 if (attachedCargo.Rigidbody != null)
                 {
+                    // Restore gravity immediately upon release
+                    attachedCargo.Rigidbody.useGravity = true;
+
                     Vector3 releaseVelocity = Vector3.zero;
                     if (droneRb != null)
                     {
@@ -606,21 +788,36 @@ namespace EcoDron.Drone
 #endif
                     }
 
-                    // Mouse slingshot fling
-                    Vector3 mouseFlick = Vector3.ClampMagnitude(mouseWorldVelocity * flingForceMultiplier, maxFlingBoost);
-                    mouseFlick.z = 0f;
+                    // Controlled mouse slingshot fling
+                    Vector3 mouseFlick = Vector3.ClampMagnitude(mouseWorldVelocity * flingForceMultiplier * 0.55f, maxFlingBoost);
+                    if (!Is3DMode) mouseFlick.z = 0f;
                     releaseVelocity += mouseFlick;
 
+#if UNITY_6000_0_OR_NEWER
                     attachedCargo.Rigidbody.linearVelocity = releaseVelocity;
+#else
+                    attachedCargo.Rigidbody.velocity = releaseVelocity;
+#endif
                 }
 
                 attachedCargo = null;
             }
+        }
 
-            if (currentCargoJoint != null)
+        private void SetDroneCargoCollisionIgnored(bool ignore)
+        {
+            if (droneColliders == null || heldCargoColliders == null) return;
+
+            for (int i = 0; i < droneColliders.Length; i++)
             {
-                Destroy(currentCargoJoint);
-                currentCargoJoint = null;
+                Collider dc = droneColliders[i];
+                if (dc == null) continue;
+                for (int j = 0; j < heldCargoColliders.Length; j++)
+                {
+                    Collider cc = heldCargoColliders[j];
+                    if (cc == null || cc.isTrigger) continue;
+                    Physics.IgnoreCollision(dc, cc, ignore);
+                }
             }
         }
 

@@ -22,10 +22,18 @@ namespace EcoDron.Drone
         [Tooltip("Time in seconds to come to a full stop when releasing keys")]
         [SerializeField] private float decelerationTime = 0.18f;
 
-        [Header("2.5D Constraint")]
-        [Tooltip("Lock drone strictly to the 2.5D plane")]
+        [Header("2.5D / 3D Flight Mode")]
+        [Tooltip("Enable full 3D flight (WASD camera-relative horizontal, Space/E up, Shift/Q down)")]
+        [SerializeField] private bool full3DFlight = false;
+
+        [Tooltip("Lock drone strictly to the 2.5D plane (ignored when full3DFlight is true)")]
         [SerializeField] private bool lockZPosition = true;
         [SerializeField] private float targetZ = 0f;
+
+        [Tooltip("Yaw rotation speed when flying in full 3D mode (deg/sec)")]
+        [SerializeField] private float yawSmoothSpeed = 7f;
+
+        public bool IsFull3DFlight => full3DFlight;
 
         [Header("Tilt & Banking Aesthetics")]
         [Tooltip("Maximum roll tilt angle when moving horizontally (degrees)")]
@@ -54,18 +62,32 @@ namespace EcoDron.Drone
         [Tooltip("Extra roll tilt induced by the offset weight of the cargo")]
         [SerializeField] private float cargoWeightTiltAngle = 12f;
 
+        [Tooltip("Sudden downward dip velocity when grabbing cargo (weight droop feel)")]
+        [SerializeField] private float weightDroopImpulse = 2.6f;
+
+        [Header("Hover Bobbing (Organic Floating)")]
+        [Tooltip("Enable subtle vertical sine-wave floating when hovering")]
+        [SerializeField] private bool enableHoverBobbing = true;
+        [SerializeField] private float hoverBobAmplitude = 0.35f;
+        [SerializeField] private float hoverBobFrequency = 2.2f;
+
         private Rigidbody rb;
         private DroneHook hook;
         private Vector2 moveInput;
+        private float vertical3DInput;
         private Vector3 currentVelocity = Vector3.zero;
         private Vector3 desiredVelocity = Vector3.zero;
         private Vector3 velocitySmoothing = Vector3.zero;
 
         private Quaternion baseRotation;
+        private float currentYaw = 0f;
         private float currentRoll = 0f;
         private float currentPitch = 0f;
         private float rollVelocity = 0f;
         private float pitchVelocity = 0f;
+        private float bobPhase = 0f;
+        private float droopTimer = 0f;
+        private float activeDroopOffset = 0f;
 
         // Structured Rotors
         private class RotorHub
@@ -85,18 +107,23 @@ namespace EcoDron.Drone
 
             // Use PhysX constraints so Z and rotation are natively locked without resetting interpolation buffer
             rb.constraints = RigidbodyConstraints.FreezeRotation;
-            if (lockZPosition)
+            if (lockZPosition && !full3DFlight)
             {
                 rb.constraints |= RigidbodyConstraints.FreezePositionZ;
             }
 
             baseRotation = transform.localRotation;
-            if (lockZPosition)
+            if (lockZPosition && !full3DFlight)
             {
                 targetZ = transform.position.z;
             }
 
             SetupRotorHubs();
+
+            if (GetComponent<EcoDron.UI.Common.DroneAltimeterHUD>() == null)
+            {
+                gameObject.AddComponent<EcoDron.UI.Common.DroneAltimeterHUD>();
+            }
         }
 
         public void SetupRotorHubs()
@@ -191,6 +218,7 @@ namespace EcoDron.Drone
         {
             float h = 0f;
             float v = 0f;
+            float upDown = 0f;
 
 #if ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null)
@@ -200,23 +228,40 @@ namespace EcoDron.Drone
                 if (k.dKey.isPressed || k.rightArrowKey.isPressed) h += 1f;
                 if (k.wKey.isPressed || k.upArrowKey.isPressed)   v += 1f;
                 if (k.sKey.isPressed || k.downArrowKey.isPressed) v -= 1f;
+
+                if (full3DFlight)
+                {
+                    if (k.spaceKey.isPressed || k.eKey.isPressed) upDown += 1f;
+                    if (k.leftShiftKey.isPressed || k.qKey.isPressed || k.leftCtrlKey.isPressed) upDown -= 1f;
+                }
             }
             else
             {
                 h = Input.GetAxisRaw("Horizontal");
                 v = Input.GetAxisRaw("Vertical");
+                if (full3DFlight)
+                {
+                    if (Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.E)) upDown += 1f;
+                    if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.LeftControl)) upDown -= 1f;
+                }
             }
 #else
             h = Input.GetAxisRaw("Horizontal");
             v = Input.GetAxisRaw("Vertical");
+            if (full3DFlight)
+            {
+                if (Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.E)) upDown += 1f;
+                if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.LeftControl)) upDown -= 1f;
+            }
 #endif
 
             moveInput = new Vector2(h, v);
+            vertical3DInput = upDown;
         }
 
         /// <summary>
         /// Smooth velocity interpolation using continuous SmoothDamp.
-        /// Naturally incorporates payload weight, downward gravity sag, and heavier inertia when carrying cargo.
+        /// Supports both classic 2.5D plane flight and camera-relative full 3D flight.
         /// </summary>
         private void ApplyFlightVelocity()
         {
@@ -228,54 +273,148 @@ namespace EcoDron.Drone
             float currentMaxH = maxHorizontalSpeed * speedFactor;
             float currentMaxV = maxVerticalSpeed * speedFactor;
 
-            desiredVelocity.x = moveInput.x * currentMaxH;
-            desiredVelocity.y = moveInput.y * currentMaxV;
-            desiredVelocity.z = 0f;
+            float inertiaFactor = isCarrying ? (1f + cargoMass * cargoInertiaMultiplier) : 1f;
 
-            // When carrying cargo and not thrusting upwards, gravity visibly sags/sinks the drone down
-            if (isCarrying && moveInput.y <= 0.05f)
+            if (full3DFlight)
             {
-                float sagSpeed = cargoGravitySagSpeed * (1f + cargoMass * 0.35f);
-                desiredVelocity.y -= sagSpeed;
+                Vector3 camForward = Vector3.forward;
+                Vector3 camRight = Vector3.right;
+                Camera cam = Camera.main;
+                if (cam != null)
+                {
+                    camForward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
+                    if (camForward.sqrMagnitude < 0.001f)
+                    {
+                        camForward = Vector3.ProjectOnPlane(cam.transform.up, Vector3.up);
+                    }
+                    camForward.Normalize();
+                    camRight = Vector3.Cross(Vector3.up, camForward).normalized;
+                }
+
+                Vector3 planarDir = camRight * moveInput.x + camForward * moveInput.y;
+                if (planarDir.sqrMagnitude > 1f) planarDir.Normalize();
+
+                desiredVelocity.x = planarDir.x * currentMaxH;
+                desiredVelocity.z = planarDir.z * currentMaxH;
+                desiredVelocity.y = vertical3DInput * currentMaxV;
+
+                if (isCarrying && vertical3DInput <= 0.05f)
+                {
+                    float sagSpeed = cargoGravitySagSpeed * 0.65f * (1f + cargoMass * 0.25f);
+                    desiredVelocity.y -= sagSpeed;
+                }
+
+                float xzTime = (planarDir.sqrMagnitude > 0.01f ? accelerationTime : decelerationTime) * inertiaFactor;
+                float yTime = (Mathf.Abs(vertical3DInput) > 0.01f ? accelerationTime : decelerationTime) * inertiaFactor;
+
+                currentVelocity.x = Mathf.SmoothDamp(currentVelocity.x, desiredVelocity.x, ref velocitySmoothing.x, xzTime, Mathf.Infinity, Time.fixedDeltaTime);
+                currentVelocity.z = Mathf.SmoothDamp(currentVelocity.z, desiredVelocity.z, ref velocitySmoothing.z, xzTime, Mathf.Infinity, Time.fixedDeltaTime);
+                currentVelocity.y = Mathf.SmoothDamp(currentVelocity.y, desiredVelocity.y, ref velocitySmoothing.y, yTime, Mathf.Infinity, Time.fixedDeltaTime);
+            }
+            else
+            {
+                desiredVelocity.x = moveInput.x * currentMaxH;
+                desiredVelocity.y = moveInput.y * currentMaxV;
+                desiredVelocity.z = 0f;
+
+                if (isCarrying && moveInput.y <= 0.05f)
+                {
+                    float sagSpeed = cargoGravitySagSpeed * (1f + cargoMass * 0.35f);
+                    desiredVelocity.y -= sagSpeed;
+                }
+
+                float xTime = ((Mathf.Abs(moveInput.x) > 0.01f) ? accelerationTime : decelerationTime) * inertiaFactor;
+                float yTime = ((Mathf.Abs(moveInput.y) > 0.01f) ? accelerationTime : decelerationTime) * inertiaFactor;
+
+                currentVelocity.x = Mathf.SmoothDamp(currentVelocity.x, desiredVelocity.x, ref velocitySmoothing.x, xTime, Mathf.Infinity, Time.fixedDeltaTime);
+                currentVelocity.y = Mathf.SmoothDamp(currentVelocity.y, desiredVelocity.y, ref velocitySmoothing.y, yTime, Mathf.Infinity, Time.fixedDeltaTime);
+                currentVelocity.z = 0f;
             }
 
-            // Inertia multiplier: takes longer to accelerate and longer to brake with heavy payload
-            float inertiaFactor = isCarrying ? (1f + cargoMass * cargoInertiaMultiplier) : 1f;
-            float xTime = ((Mathf.Abs(moveInput.x) > 0.01f) ? accelerationTime : decelerationTime) * inertiaFactor;
-            float yTime = ((Mathf.Abs(moveInput.y) > 0.01f) ? accelerationTime : decelerationTime) * inertiaFactor;
+            // Hover Bobbing (gentle organic vertical oscillation, strongest when hovering in place)
+            float hoverBobVelocity = 0f;
+            if (enableHoverBobbing)
+            {
+                bobPhase += Time.fixedDeltaTime * hoverBobFrequency;
+                float inputMag = full3DFlight
+                    ? Mathf.Clamp01(moveInput.magnitude + Mathf.Abs(vertical3DInput))
+                    : Mathf.Clamp01(moveInput.magnitude);
+                float bobWeight = Mathf.Lerp(1f, 0.2f, inputMag);
+                hoverBobVelocity = Mathf.Cos(bobPhase) * hoverBobAmplitude * bobWeight;
+            }
 
-            currentVelocity.x = Mathf.SmoothDamp(currentVelocity.x, desiredVelocity.x, ref velocitySmoothing.x, xTime, Mathf.Infinity, Time.fixedDeltaTime);
-            currentVelocity.y = Mathf.SmoothDamp(currentVelocity.y, desiredVelocity.y, ref velocitySmoothing.y, yTime, Mathf.Infinity, Time.fixedDeltaTime);
-            currentVelocity.z = 0f;
+            // Weight Droop decay (brief downward sink when cargo is suddenly grabbed)
+            if (droopTimer > 0f)
+            {
+                droopTimer = Mathf.Max(0f, droopTimer - Time.fixedDeltaTime);
+                activeDroopOffset = Mathf.Lerp(activeDroopOffset, 0f, Time.fixedDeltaTime * 6.5f);
+            }
+            else
+            {
+                activeDroopOffset = 0f;
+            }
+
+            Vector3 finalVelocity = currentVelocity;
+            finalVelocity.y += hoverBobVelocity + activeDroopOffset;
 
 #if UNITY_6000_0_OR_NEWER
-            rb.linearVelocity = currentVelocity;
+            rb.linearVelocity = finalVelocity;
 #else
-            rb.velocity = currentVelocity;
+            rb.velocity = finalVelocity;
 #endif
         }
 
         /// <summary>
+        /// Applies a tactile downward dip ("weight droop") when the claw latches onto cargo.
+        /// </summary>
+        public void TriggerWeightDroop(float cargoMass)
+        {
+            float scaledImpulse = weightDroopImpulse * Mathf.Clamp(0.65f + cargoMass * 0.35f, 0.6f, 2.2f);
+            activeDroopOffset = -scaledImpulse;
+            currentVelocity.y = Mathf.Min(currentVelocity.y, -scaledImpulse * 0.55f);
+            droopTimer = 0.45f;
+        }
+
+        /// <summary>
         /// Applies smooth quadcopter banking tilt via Rigidbody.MoveRotation in FixedUpdate.
-        /// Also tilts towards the cargo weight displacement when holding payload.
+        /// In 3D mode, also smoothly yaws towards horizontal travel direction.
         /// </summary>
         private void ApplyAestheticRotation()
         {
-            float targetRoll = -(currentVelocity.x / maxHorizontalSpeed) * maxRollAngle;
-            float targetPitch = (currentVelocity.y / maxVerticalSpeed) * maxPitchAngle;
+            float targetRoll;
+            float targetPitch;
 
-            // Add asymmetric roll tilt from cargo displacement relative to drone center
-            if (hook != null && hook.IsHoldingCargo)
+            if (full3DFlight)
             {
-                Vector3 clawOffset = hook.ClawPosition - transform.position;
-                float cargoRollOffset = -Mathf.Clamp(clawOffset.x * 1.5f, -1f, 1f) * cargoWeightTiltAngle;
-                targetRoll += cargoRollOffset;
+                Vector3 planarVel = new Vector3(currentVelocity.x, 0f, currentVelocity.z);
+                if (planarVel.sqrMagnitude > 0.25f)
+                {
+                    float desiredYaw = Mathf.Atan2(planarVel.x, planarVel.z) * Mathf.Rad2Deg;
+                    currentYaw = Mathf.LerpAngle(currentYaw, desiredYaw, Time.fixedDeltaTime * yawSmoothSpeed);
+                }
+
+                // Local velocity relative to drone yaw for natural forward pitch & side roll
+                Vector3 localVel = Quaternion.Euler(0f, -currentYaw, 0f) * currentVelocity;
+                targetRoll = -(localVel.x / maxHorizontalSpeed) * maxRollAngle;
+                targetPitch = (localVel.z / maxHorizontalSpeed) * maxRollAngle * 0.75f;
+            }
+            else
+            {
+                targetRoll = -(currentVelocity.x / maxHorizontalSpeed) * maxRollAngle;
+                targetPitch = (currentVelocity.y / maxVerticalSpeed) * maxPitchAngle;
+
+                if (hook != null && hook.IsHoldingCargo)
+                {
+                    Vector3 clawOffset = hook.ClawPosition - transform.position;
+                    float cargoRollOffset = -Mathf.Clamp(clawOffset.x * 1.5f, -1f, 1f) * cargoWeightTiltAngle;
+                    targetRoll += cargoRollOffset;
+                }
             }
 
             currentRoll = Mathf.SmoothDamp(currentRoll, targetRoll, ref rollVelocity, tiltSmoothTime, Mathf.Infinity, Time.fixedDeltaTime);
             currentPitch = Mathf.SmoothDamp(currentPitch, targetPitch, ref pitchVelocity, tiltSmoothTime, Mathf.Infinity, Time.fixedDeltaTime);
 
-            Quaternion worldTilt = Quaternion.Euler(currentPitch, 0f, currentRoll);
+            Quaternion worldTilt = Quaternion.Euler(0f, currentYaw, 0f) * Quaternion.Euler(currentPitch, 0f, currentRoll);
             Quaternion targetRotation = worldTilt * baseRotation;
 
             rb.MoveRotation(targetRotation);
@@ -308,10 +447,22 @@ namespace EcoDron.Drone
         {
             lockZPosition = lockZ;
             targetZ = z;
+            if (lockZ) full3DFlight = false;
             if (rb != null)
             {
-                if (lockZ) rb.constraints |= RigidbodyConstraints.FreezePositionZ;
+                if (lockZ && !full3DFlight) rb.constraints |= RigidbodyConstraints.FreezePositionZ;
                 else rb.constraints &= ~RigidbodyConstraints.FreezePositionZ;
+            }
+        }
+
+        public void SetFull3DFlight(bool enable3D)
+        {
+            full3DFlight = enable3D;
+            lockZPosition = !enable3D;
+            if (rb != null)
+            {
+                if (enable3D) rb.constraints &= ~RigidbodyConstraints.FreezePositionZ;
+                else rb.constraints |= RigidbodyConstraints.FreezePositionZ;
             }
         }
     }

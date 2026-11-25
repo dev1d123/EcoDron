@@ -26,6 +26,7 @@ namespace EcoDron.Interaction
 
         private Rigidbody rb;
         private Material instanceMat;
+        private Vector3 baseScale;
         private bool isTargeted = false;
         private bool isGrabbed = false;
         private Transform currentHook;
@@ -43,6 +44,7 @@ namespace EcoDron.Interaction
 
             spawnPosition = transform.position;
             spawnRotation = transform.rotation;
+            baseScale = transform.localScale;
 
             if (mainRenderer == null)
             {
@@ -63,13 +65,25 @@ namespace EcoDron.Interaction
             {
                 Respawn();
             }
+
+            // Subtle visual pulse when highlighted as grab target
+            if (isTargeted && !isGrabbed)
+            {
+                float pulse = 1f + Mathf.Sin(Time.time * 7f) * 0.045f;
+                transform.localScale = baseScale * pulse;
+            }
+            else if (transform.localScale != baseScale)
+            {
+                transform.localScale = Vector3.Lerp(transform.localScale, baseScale, Time.deltaTime * 12f);
+            }
         }
 
         public void SetTargeted(bool targeted)
         {
             if (isGrabbed) return;
+            if (isTargeted == targeted) return;
             isTargeted = targeted;
-            SetColor(isTargeted ? targetedColor : normalColor);
+            SetColor(isTargeted ? targetedColor : normalColor, isTargeted ? 0.35f : 0f);
         }
 
         public void OnGrabbed(Transform hookTransform)
@@ -77,25 +91,41 @@ namespace EcoDron.Interaction
             isGrabbed = true;
             isTargeted = false;
             currentHook = hookTransform;
-            SetColor(grabbedColor);
+            transform.localScale = baseScale;
+            SetColor(grabbedColor, 0.15f);
         }
 
         public void OnReleased()
         {
             isGrabbed = false;
             currentHook = null;
-            SetColor(normalColor);
+            SetColor(normalColor, 0f);
         }
 
-        private void SetColor(Color col)
+        private void SetColor(Color col, float emissionStrength = 0f)
         {
-            if (instanceMat != null && instanceMat.HasProperty("_BaseColor"))
+            if (instanceMat == null) return;
+
+            if (instanceMat.HasProperty("_BaseColor"))
             {
                 instanceMat.SetColor("_BaseColor", col);
             }
-            else if (instanceMat != null && instanceMat.HasProperty("_Color"))
+            else if (instanceMat.HasProperty("_Color"))
             {
                 instanceMat.color = col;
+            }
+
+            if (instanceMat.HasProperty("_EmissionColor"))
+            {
+                if (emissionStrength > 0.001f)
+                {
+                    instanceMat.EnableKeyword("_EMISSION");
+                    instanceMat.SetColor("_EmissionColor", col * emissionStrength);
+                }
+                else
+                {
+                    instanceMat.SetColor("_EmissionColor", Color.black);
+                }
             }
         }
 
@@ -106,6 +136,7 @@ namespace EcoDron.Interaction
                 OnReleased();
             }
 
+            rb.useGravity = true;
             rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
             transform.position = spawnPosition;
