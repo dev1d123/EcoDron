@@ -20,5 +20,12 @@ namespace EcoDron.Data
 
         [Header("Visuals")]
         public Sprite thumbnail;
+
+        [Header("Atmosphere & Skybox")]
+        public Material skyboxMaterial;
+        public Color directionalLightColor = new Color(1f, 0.96f, 0.88f, 1f);
+        public float directionalLightIntensity = 1.2f;
+        public Vector3 directionalLightEuler = new Vector3(45f, -30f, 0f);
+        public float ambientIntensity = 1.0f;
     }
 }

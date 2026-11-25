@@ -19,3 +19,8 @@ MonoBehaviour:
   timeLimitSeconds: 110
   sceneName: Level_3_1
   thumbnail: {fileID: 21300000, guid: 8a248052cc579024cb432bb0f652b6a7, type: 3}
+  skyboxMaterial: {fileID: 2100000, guid: 8dd2f17b6e3f8174390967bc55ead836, type: 2}
+  directionalLightColor: {r: 0.96, g: 0.98, b: 1, a: 1}
+  directionalLightIntensity: 1.25
+  directionalLightEuler: {x: 48, y: -30, z: 0}
+  ambientIntensity: 1.1

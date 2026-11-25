@@ -63,7 +63,7 @@ namespace EcoDron.EditorTools
             // 1. Greybox Environment
             GameObject envRoot = new GameObject("[Greybox_Environment]");
             CreateCube("Floor_Main", new Vector3(0f, -0.5f, 0f), new Vector3(32f, 1f, 8f), matFloor, envRoot.transform);
-            CreateCube("Wall_Back", new Vector3(0f, 5.5f, 4.5f), new Vector3(32f, 12f, 1f), matWall, envRoot.transform);
+            CreateCube("Wall_Back", new Vector3(0f, 0.75f, 4.5f), new Vector3(32f, 1.5f, 0.6f), matWall, envRoot.transform);
             CreateCube("Wall_Left", new Vector3(-15.5f, 3.5f, 0f), new Vector3(1f, 8f, 8f), matWall, envRoot.transform);
             CreateCube("Wall_Right", new Vector3(15.5f, 3.5f, 0f), new Vector3(1f, 8f, 8f), matWall, envRoot.transform);
             CreateCube("Pad_Tacho", new Vector3(-6f, 0.02f, 0f), new Vector3(3.6f, 0.04f, 3.2f), matPad, envRoot.transform);
@@ -138,6 +138,13 @@ namespace EcoDron.EditorTools
 
             // 8. HUD + Victory Alert Popup
             BuildLevelHudAndVictoryPopup(binZone, sessionCtrl, boldFont, regularFont);
+
+            // 9. Apply Level 1.1 Skybox & Atmosphere from LevelDataSO
+            LevelDataSO level1Data = AssetDatabase.LoadAssetAtPath<LevelDataSO>("Assets/_Project/Data/Levels/Level_1_1.asset");
+            if (level1Data != null)
+            {
+                LevelSkyboxAssigner.ApplyAtmosphereToCurrentScene(level1Data);
+            }
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();

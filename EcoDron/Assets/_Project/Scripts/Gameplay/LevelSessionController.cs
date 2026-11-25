@@ -41,7 +41,47 @@ namespace EcoDron.Gameplay
         private void Awake()
         {
             ResolveLevelMetadata();
+            ApplyLevelAtmosphere();
             _objectiveController = FindFirstObjectByType<LevelObjectiveController>();
+        }
+
+        private void ApplyLevelAtmosphere()
+        {
+            if (_level == null || _level.skyboxMaterial == null) return;
+
+            RenderSettings.skybox = _level.skyboxMaterial;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Skybox;
+            RenderSettings.ambientIntensity = _level.ambientIntensity;
+
+            Camera mainCam = Camera.main;
+            if (mainCam != null)
+            {
+                mainCam.clearFlags = CameraClearFlags.Skybox;
+            }
+
+            Light sun = RenderSettings.sun;
+            if (sun == null)
+            {
+                Light[] lights = FindObjectsByType<Light>(FindObjectsSortMode.None);
+                for (int i = 0; i < lights.Length; i++)
+                {
+                    if (lights[i] != null && lights[i].type == LightType.Directional)
+                    {
+                        sun = lights[i];
+                        RenderSettings.sun = sun;
+                        break;
+                    }
+                }
+            }
+
+            if (sun != null)
+            {
+                sun.color = _level.directionalLightColor;
+                sun.intensity = _level.directionalLightIntensity;
+                sun.transform.rotation = Quaternion.Euler(_level.directionalLightEuler);
+            }
+
+            DynamicGI.UpdateEnvironment();
         }
 
         private void Start()
@@ -65,17 +105,25 @@ namespace EcoDron.Gameplay
 
             bool completePressed = false;
             bool backPressed = false;
+            bool toggleHudPressed = false;
 
 #if ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null)
             {
                 completePressed = Keyboard.current.oKey.wasPressedThisFrame;
                 backPressed = Keyboard.current.escapeKey.wasPressedThisFrame;
+                toggleHudPressed = Keyboard.current.lKey.wasPressedThisFrame;
             }
 #else
             completePressed = Input.GetKeyDown(KeyCode.O);
             backPressed = Input.GetKeyDown(KeyCode.Escape);
+            toggleHudPressed = Input.GetKeyDown(KeyCode.L);
 #endif
+
+            if (toggleHudPressed)
+            {
+                showDebugOverlay = !showDebugOverlay;
+            }
 
             if (completePressed)
             {
@@ -239,10 +287,14 @@ namespace EcoDron.Gameplay
                 ? $"Objetivo: Basura en el tacho ({_objectiveController.DepositedCount}/{_objectiveController.TotalTrashCount})   |   "
                 : string.Empty;
 
-            GUILayout.BeginArea(new Rect(16f, 16f, 700f, 118f), _boxStyle);
+            GUILayout.BeginArea(new Rect(16f, 16f, 760f, 118f), _boxStyle);
             GUILayout.Label($"{scenName}  •  {lvlName}", _titleStyle);
             GUILayout.Label($"{objectiveLine}Estrellas guardadas: {stars} / 3 ★   |   Save: {SaveManager.GetSelectedScenarioId()} / {SaveManager.GetSelectedLevelId()}", _bodyStyle);
-            GUILayout.Label("[WASD] Volar  |  [Mouse + Click/Espacio] Garra  |  [O] Auto-Completar (3★)  |  [ESC] Ruta", _bodyStyle);
+            var drone = FindAnyObjectByType<EcoDron.Drone.DroneController>();
+            string controlsHint = (drone != null && drone.IsFull3DFlight)
+                ? "[WASD] Volar 3D  |  [Espacio/E] Subir  |  [Shift/Q] Bajar  |  [Click/F] Garra  |  [C] Cámara  |  [L] HUD  |  [O] 3★  |  [ESC] Ruta"
+                : "[WASD] Volar  |  [Mouse + Click/Espacio] Garra  |  [L] HUD  |  [O] Auto-Completar (3★)  |  [ESC] Ruta";
+            GUILayout.Label(controlsHint, _bodyStyle);
             GUILayout.EndArea();
         }
 
