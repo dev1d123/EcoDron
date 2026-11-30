@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Data.LevelDataSO
   levelId: 3.1
   levelNumber: 1
-  displayName: La Orilla Norte
-  wasteCount: 10
+  displayName: La Entrada a la Selva
+  wasteCount: 6
   timeLimitSeconds: 110
   sceneName: Level_3_1
   thumbnail: {fileID: 21300000, guid: 8a248052cc579024cb432bb0f652b6a7, type: 3}

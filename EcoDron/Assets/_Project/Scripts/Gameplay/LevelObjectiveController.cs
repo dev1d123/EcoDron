@@ -15,7 +15,12 @@ namespace EcoDron.Gameplay
     {
         [Header("References")]
         [SerializeField] private TrashBinZone trashBin;
+        [SerializeField] private List<TrashBinZone> additionalTrashBins = new List<TrashBinZone>();
         [SerializeField] private LevelSessionController sessionController;
+
+        [Header("Objective Settings")]
+        [Tooltip("If > 0, overrides automatic count of GrabbableObjects in the scene.")]
+        [SerializeField] private int targetTrashCountOverride = 0;
 
         [Header("HUD Objective")]
         [SerializeField] private TextMeshProUGUI objectiveHudText;
@@ -28,6 +33,8 @@ namespace EcoDron.Gameplay
         [SerializeField] private Button retryButton;
         [SerializeField] private Button routeButton;
 
+        private readonly List<TrashBinZone> _registeredBins = new List<TrashBinZone>();
+        private readonly HashSet<GrabbableObject> _depositedItems = new HashSet<GrabbableObject>();
         private int _totalTrashCount;
         private int _depositedCount;
         private bool _victoryTriggered;
@@ -35,6 +42,7 @@ namespace EcoDron.Gameplay
         public int TotalTrashCount => _totalTrashCount;
         public int DepositedCount => _depositedCount;
         public bool IsVictoryTriggered => _victoryTriggered;
+        public int RegisteredBinCount => _registeredBins.Count;
 
         private void Awake()
         {
@@ -43,10 +51,7 @@ namespace EcoDron.Gameplay
                 sessionController = FindFirstObjectByType<LevelSessionController>();
             }
 
-            if (trashBin == null)
-            {
-                trashBin = FindFirstObjectByType<TrashBinZone>();
-            }
+            CollectTrashBins();
 
             if (victoryPopup != null)
             {
@@ -58,19 +63,64 @@ namespace EcoDron.Gameplay
             if (routeButton != null) routeButton.onClick.AddListener(HandleRouteClicked);
         }
 
+        public void CollectTrashBins()
+        {
+            _registeredBins.Clear();
+            if (trashBin != null && !_registeredBins.Contains(trashBin))
+            {
+                _registeredBins.Add(trashBin);
+            }
+
+            if (additionalTrashBins != null)
+            {
+                for (int i = 0; i < additionalTrashBins.Count; i++)
+                {
+                    if (additionalTrashBins[i] != null && !_registeredBins.Contains(additionalTrashBins[i]))
+                    {
+                        _registeredBins.Add(additionalTrashBins[i]);
+                    }
+                }
+            }
+
+            // Auto-discover any other TrashBinZones in the scene
+            TrashBinZone[] sceneBins = FindObjectsByType<TrashBinZone>(FindObjectsSortMode.None);
+            for (int i = 0; i < sceneBins.Length; i++)
+            {
+                if (sceneBins[i] != null && !_registeredBins.Contains(sceneBins[i]))
+                {
+                    _registeredBins.Add(sceneBins[i]);
+                }
+            }
+        }
+
+        public void SetTargetTrashCount(int count)
+        {
+            targetTrashCountOverride = Mathf.Max(1, count);
+            _totalTrashCount = targetTrashCountOverride;
+            UpdateObjectiveHud();
+        }
+
         private void OnEnable()
         {
-            if (trashBin != null)
+            if (_registeredBins.Count == 0) CollectTrashBins();
+            for (int i = 0; i < _registeredBins.Count; i++)
             {
-                trashBin.OnTrashDeposited += HandleTrashDeposited;
+                if (_registeredBins[i] != null)
+                {
+                    _registeredBins[i].OnTrashDeposited -= HandleTrashDeposited;
+                    _registeredBins[i].OnTrashDeposited += HandleTrashDeposited;
+                }
             }
         }
 
         private void OnDisable()
         {
-            if (trashBin != null)
+            for (int i = 0; i < _registeredBins.Count; i++)
             {
-                trashBin.OnTrashDeposited -= HandleTrashDeposited;
+                if (_registeredBins[i] != null)
+                {
+                    _registeredBins[i].OnTrashDeposited -= HandleTrashDeposited;
+                }
             }
         }
 
@@ -83,17 +133,34 @@ namespace EcoDron.Gameplay
 
         private void Start()
         {
-            GrabbableObject[] items = FindObjectsByType<GrabbableObject>(FindObjectsSortMode.None);
-            _totalTrashCount = Mathf.Max(1, items.Length);
-            _depositedCount = trashBin != null ? trashBin.DepositedCount : 0;
+            if (targetTrashCountOverride > 0)
+            {
+                _totalTrashCount = targetTrashCountOverride;
+            }
+            else
+            {
+                GrabbableObject[] items = FindObjectsByType<GrabbableObject>(FindObjectsSortMode.None);
+                _totalTrashCount = Mathf.Max(1, items.Length);
+            }
+
+            _depositedCount = _depositedItems.Count;
             UpdateObjectiveHud();
 
-            Debug.Log($"<b><color=#00E5FF>[LevelObjective]</color></b> Objetivo iniciado: depositar <b>{_totalTrashCount}</b> basura(s) en el tacho.");
+            Debug.Log($"<b><color=#00E5FF>[LevelObjective]</color></b> Objetivo iniciado: depositar <b>{_totalTrashCount}</b> basura(s) en <b>{_registeredBins.Count}</b> tacho(s).");
         }
 
-        private void HandleTrashDeposited(GrabbableObject item, int currentBinCount)
+        public void HandleTrashDeposited(GrabbableObject item, int currentBinCount)
         {
-            _depositedCount = currentBinCount;
+            if (item != null)
+            {
+                if (!_depositedItems.Add(item)) return;
+                _depositedCount = _depositedItems.Count;
+            }
+            else
+            {
+                _depositedCount = Mathf.Max(_depositedCount + 1, currentBinCount);
+            }
+
             UpdateObjectiveHud();
 
             if (!_victoryTriggered && _depositedCount >= _totalTrashCount)
@@ -107,9 +174,12 @@ namespace EcoDron.Gameplay
             if (_victoryTriggered) return;
             _victoryTriggered = true;
 
-            if (trashBin != null)
+            for (int i = 0; i < _registeredBins.Count; i++)
             {
-                trashBin.SetCompletedVisual(true);
+                if (_registeredBins[i] != null)
+                {
+                    _registeredBins[i].SetCompletedVisual(true);
+                }
             }
 
             if (sessionController != null)

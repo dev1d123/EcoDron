@@ -88,6 +88,10 @@ namespace EcoDron.Drone
         private float bobPhase = 0f;
         private float droopTimer = 0f;
         private float activeDroopOffset = 0f;
+        private Vector3 pendingExternalVelocity = Vector3.zero;
+
+        public Vector3 LastExternalVelocityOffset { get; private set; }
+        public Vector3 CurrentVelocity => currentVelocity;
 
         // Structured Rotors
         private class RotorHub
@@ -357,11 +361,26 @@ namespace EcoDron.Drone
             Vector3 finalVelocity = currentVelocity;
             finalVelocity.y += hoverBobVelocity + activeDroopOffset;
 
+            Vector3 externalOffset = pendingExternalVelocity;
+            if (!full3DFlight) externalOffset.z = 0f;
+            finalVelocity += externalOffset;
+            LastExternalVelocityOffset = externalOffset;
+            pendingExternalVelocity = Vector3.zero;
+
 #if UNITY_6000_0_OR_NEWER
             rb.linearVelocity = finalVelocity;
 #else
             rb.velocity = finalVelocity;
 #endif
+        }
+
+        /// <summary>
+        /// Accumulates an external velocity offset (e.g. wind gusts or waterfall breeze)
+        /// for the current FixedUpdate physics step.
+        /// </summary>
+        public void AddExternalVelocityOffset(Vector3 velocityOffset)
+        {
+            pendingExternalVelocity += velocityOffset;
         }
 
         /// <summary>

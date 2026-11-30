@@ -15,7 +15,7 @@ MonoBehaviour:
   levelId: 3.2
   levelNumber: 2
   displayName: El Puente de Piedra
-  wasteCount: 12
+  wasteCount: 8
   timeLimitSeconds: 120
   sceneName: Level_3_2
   thumbnail: {fileID: 21300000, guid: 8a248052cc579024cb432bb0f652b6a7, type: 3}

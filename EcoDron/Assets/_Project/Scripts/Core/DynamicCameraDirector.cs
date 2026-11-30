@@ -37,6 +37,14 @@ namespace EcoDron.Core
         [Header("Lens")]
         [Range(30f, 90f)] public float fieldOfView = 56f;
 
+        [Header("3D Dynamic Pan & Sweep")]
+        [Tooltip("Optional 3D offset shift applied proportionally to target displacement from zone center for sweeping pans")]
+        public Vector3 panOffsetScale = Vector3.zero;
+        [Tooltip("Maximum magnitude of the dynamic 3D pan offset shift")]
+        [Min(0f)] public float maxPanOffset = 4.5f;
+        [Tooltip("Gentle continuous yaw/height breathing sweep (degrees) when > 0")]
+        [Range(0f, 20f)] public float dynamicYawPanDegrees = 0f;
+
         public static CameraViewPreset CreateDefault(CameraPerspectiveMode mode, string label = null)
         {
             switch (mode)
@@ -282,7 +290,7 @@ namespace EcoDron.Core
                 float w = zone.EvaluateWeight(dronePos);
                 if (w <= 0.0001f) continue;
 
-                ComputeSinglePresetPose(zone.TargetPreset, dronePos, out Vector3 p, out Quaternion r);
+                ComputeSinglePresetPose(zone.TargetPreset, dronePos, zone.transform.position, out Vector3 p, out Quaternion r);
 
                 sumPos += p * w;
                 sumForward += (r * Vector3.forward) * w;
@@ -317,15 +325,36 @@ namespace EcoDron.Core
             _dominantWeight = Mathf.Clamp01(bestWeight / totalWeight);
         }
 
-        private void ComputeSinglePresetPose(CameraViewPreset preset, Vector3 dronePos, out Vector3 pos, out Quaternion rot)
+        public void ComputeSinglePresetPose(CameraViewPreset preset, Vector3 dronePos, out Vector3 pos, out Quaternion rot)
         {
+            ComputeSinglePresetPose(preset, dronePos, dronePos, out pos, out rot);
+        }
+
+        public void ComputeSinglePresetPose(CameraViewPreset preset, Vector3 dronePos, Vector3 zoneAnchorPos, out Vector3 pos, out Quaternion rot)
+        {
+            Vector3 relativeDelta = dronePos - zoneAnchorPos;
+            Vector3 panShift = Vector3.Scale(relativeDelta, preset.panOffsetScale);
+            if (preset.maxPanOffset > 0f && panShift.magnitude > preset.maxPanOffset)
+            {
+                panShift = panShift.normalized * preset.maxPanOffset;
+            }
+
+            Vector3 effectiveFollowOffset = preset.followOffset + panShift;
+            if (Mathf.Abs(preset.dynamicYawPanDegrees) > 0.01f)
+            {
+                // Smoothly pan the camera azimuth in 3D as the drone moves laterally across the zone
+                float normalizedSide = Mathf.Clamp((relativeDelta.x + relativeDelta.z) * 0.08f, -1f, 1f);
+                Quaternion yawPan = Quaternion.Euler(0f, normalizedSide * preset.dynamicYawPanDegrees, 0f);
+                effectiveFollowOffset = yawPan * effectiveFollowOffset;
+            }
+
             if (preset.mode == CameraPerspectiveMode.OrbitalScenic)
             {
-                pos = preset.fixedWorldPosition;
+                pos = preset.fixedWorldPosition + panShift;
             }
             else
             {
-                pos = dronePos + preset.followOffset;
+                pos = dronePos + effectiveFollowOffset;
             }
 
             if (preset.useFixedRotation)
