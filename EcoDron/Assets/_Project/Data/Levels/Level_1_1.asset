@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Data.LevelDataSO
   levelId: 1.1
   levelNumber: 1
-  displayName: El Patio Principal
-  wasteCount: 6
+  displayName: El Aula de Clases
+  wasteCount: 2
   timeLimitSeconds: 90
   sceneName: Level_1_1
   thumbnail: {fileID: 21300000, guid: 74dff6425e78fd54d8510b92f763724b, type: 3}

@@ -32,6 +32,11 @@ namespace EcoDron.Core
         [Header("Static Mode Fallback")]
         [SerializeField] private Vector3 staticPosition = new Vector3(0f, 5.5f, -17f);
 
+        [Header("Optional 2.5D Room Bounds")]
+        [SerializeField] private bool enableBounds = false;
+        [SerializeField] private Vector2 minBounds = new Vector2(-4f, 2.5f);
+        [SerializeField] private Vector2 maxBounds = new Vector2(4f, 5.0f);
+
         private Vector3 currentVelocity = Vector3.zero;
         private Vector3 currentLookAhead = Vector3.zero;
         private Vector3 lookAheadVelocity = Vector3.zero;
@@ -46,7 +51,14 @@ namespace EcoDron.Core
             FindTargetIfMissing();
             if (followTarget && target != null)
             {
-                transform.position = target.position + offset;
+                Vector3 startPos = target.position + offset;
+                if (lockZDepth) startPos.z = offset.z;
+                if (enableBounds)
+                {
+                    startPos.x = Mathf.Clamp(startPos.x, minBounds.x, maxBounds.x);
+                    startPos.y = Mathf.Clamp(startPos.y, minBounds.y, maxBounds.y);
+                }
+                transform.position = startPos;
             }
             transform.rotation = Quaternion.Euler(tiltAngle, 0f, 0f);
         }
@@ -101,6 +113,12 @@ namespace EcoDron.Core
                 desiredPosition.z = offset.z;
             }
 
+            if (enableBounds)
+            {
+                desiredPosition.x = Mathf.Clamp(desiredPosition.x, minBounds.x, maxBounds.x);
+                desiredPosition.y = Mathf.Clamp(desiredPosition.y, minBounds.y, maxBounds.y);
+            }
+
             // Ultra-smooth follow damping
             transform.position = Vector3.SmoothDamp(
                 transform.position,
@@ -138,9 +156,26 @@ namespace EcoDron.Core
             offset.z = -Mathf.Abs(distanceZ);
         }
 
+        public void SetOffset(Vector3 newOffset)
+        {
+            offset = newOffset;
+        }
+
+        public void SetTiltAngle(float angle)
+        {
+            tiltAngle = angle;
+        }
+
         public void SetSmoothTime(float time)
         {
             smoothTime = Mathf.Max(0.01f, time);
+        }
+
+        public void SetBounds(bool enabled, Vector2 min, Vector2 max)
+        {
+            enableBounds = enabled;
+            minBounds = min;
+            maxBounds = max;
         }
     }
 }
