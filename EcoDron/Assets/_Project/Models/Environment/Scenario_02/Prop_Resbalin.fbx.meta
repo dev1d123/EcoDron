@@ -3,7 +3,32 @@ guid: 1df4afe2444189a47bf828619ceb55db
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Resbalin_Acero
+    second: {fileID: 2100000, guid: 04560f03aed37ba42869fb11df2ebcb1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Resbalin_Antideslizante
+    second: {fileID: 2100000, guid: b28c753596a33234eafbfe33404569a5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Resbalin_Barandas_Amarillo
+    second: {fileID: 2100000, guid: 1cb9536867fdfac448f8971ad6babac1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Resbalin_Estructura_Azul
+    second: {fileID: 2100000, guid: 539ea60e9b0e21b4497959ea9428f2be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Resbalin_Rampa_Verde
+    second: {fileID: 2100000, guid: 011d66d94ef24de49976953bf95e42b0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

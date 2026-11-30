@@ -3,7 +3,32 @@ guid: b7d7a0fa63e533e41b1aba9497274f00
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Tacho_Acero
+    second: {fileID: 2100000, guid: 04560f03aed37ba42869fb11df2ebcb1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Tacho_Interior_Oscuro
+    second: {fileID: 2100000, guid: 8d71110e916a3a446875345fce6fcde6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Tacho_Madera
+    second: {fileID: 2100000, guid: 3f0067d4911a51d41a126990956b9f24, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Tacho_Metal_Verde
+    second: {fileID: 2100000, guid: a795a2757c9e7b745b0938d783e33bde, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Tacho_Placa_Verde
+    second: {fileID: 2100000, guid: a795a2757c9e7b745b0938d783e33bde, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -3,7 +3,37 @@ guid: 4cc499edeb7040a4097747875ab9bdde
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Carrusel_Acero
+    second: {fileID: 2100000, guid: 04560f03aed37ba42869fb11df2ebcb1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Carrusel_Amarillo
+    second: {fileID: 2100000, guid: 1cb9536867fdfac448f8971ad6babac1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Carrusel_Azul
+    second: {fileID: 2100000, guid: 539ea60e9b0e21b4497959ea9428f2be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Carrusel_Goma
+    second: {fileID: 2100000, guid: b28c753596a33234eafbfe33404569a5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Carrusel_Rojo
+    second: {fileID: 2100000, guid: d4ff6525be78d4a48b29a3f94fc32344, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Carrusel_Verde
+    second: {fileID: 2100000, guid: a795a2757c9e7b745b0938d783e33bde, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

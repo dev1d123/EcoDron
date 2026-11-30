@@ -3,7 +3,17 @@ guid: 7ec8fda00b55a8c4dbc30fb4a0b4e0c4
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Bolsa_Cinta_Roja
+    second: {fileID: 2100000, guid: 3c7dc8ba5cdf46642a9906a031edf908, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Bolsa_Plastico_Negro
+    second: {fileID: 2100000, guid: 386688838fe961440aefb14efaf31795, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

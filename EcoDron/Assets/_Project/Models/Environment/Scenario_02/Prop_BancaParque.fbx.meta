@@ -3,7 +3,22 @@ guid: 51f378ce48dcff94fb96a40d182ad8db
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Banca_Hierro_Oscuro
+    second: {fileID: 2100000, guid: 8d71110e916a3a446875345fce6fcde6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Banca_Madera
+    second: {fileID: 2100000, guid: 3f0067d4911a51d41a126990956b9f24, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Banca_Tornillos
+    second: {fileID: 2100000, guid: 04560f03aed37ba42869fb11df2ebcb1, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

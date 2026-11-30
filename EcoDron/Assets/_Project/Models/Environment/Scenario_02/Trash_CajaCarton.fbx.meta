@@ -3,7 +3,17 @@ guid: 19e553e4a3e8a534e90c77558148d971
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Caja_Carton
+    second: {fileID: 2100000, guid: 93e123a23ab1725458e7281886d9ba7f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Caja_Cinta
+    second: {fileID: 2100000, guid: 3e910a84ee9269a4b81a0bfe90434393, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

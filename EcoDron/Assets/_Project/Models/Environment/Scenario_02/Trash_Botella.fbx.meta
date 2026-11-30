@@ -3,7 +3,22 @@ guid: 0c8252a0a7c6fc748adf1eefcf457ac2
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Botella_Etiqueta
+    second: {fileID: 2100000, guid: 3e910a84ee9269a4b81a0bfe90434393, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Botella_Plastico
+    second: {fileID: 2100000, guid: e6f0db2d1b395b443a37c06140c58618, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Botella_Tapa
+    second: {fileID: 2100000, guid: 3c7dc8ba5cdf46642a9906a031edf908, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

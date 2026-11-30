@@ -3,7 +3,37 @@ guid: ab7198445b58f2f499cce8d67255489d
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Subibaja_Acero
+    second: {fileID: 2100000, guid: 04560f03aed37ba42869fb11df2ebcb1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Subibaja_Asiento_Amarillo
+    second: {fileID: 2100000, guid: 7330a046d683e834fb3ebd169c5a301f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Subibaja_Asiento_Rojo
+    second: {fileID: 2100000, guid: 3c7dc8ba5cdf46642a9906a031edf908, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Subibaja_Base_Azul
+    second: {fileID: 2100000, guid: 539ea60e9b0e21b4497959ea9428f2be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Subibaja_Goma
+    second: {fileID: 2100000, guid: b28c753596a33234eafbfe33404569a5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Subibaja_Madera
+    second: {fileID: 2100000, guid: 3f0067d4911a51d41a126990956b9f24, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

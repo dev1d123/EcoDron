@@ -3,7 +3,22 @@ guid: 202545b9e7b4b694baeab00f982c2749
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arenero_Acero
+    second: {fileID: 2100000, guid: 04560f03aed37ba42869fb11df2ebcb1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arenero_Arena
+    second: {fileID: 2100000, guid: 3996f2bee4a82a143adf6a633fec9563, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Arenero_Madera
+    second: {fileID: 2100000, guid: 3f0067d4911a51d41a126990956b9f24, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

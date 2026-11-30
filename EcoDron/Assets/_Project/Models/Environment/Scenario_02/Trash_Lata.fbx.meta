@@ -3,7 +3,17 @@ guid: bc65c3ba41f35304ca16d3aec5f21c86
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Lata_Aluminio
+    second: {fileID: 2100000, guid: 04560f03aed37ba42869fb11df2ebcb1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Lata_Pintura_Roja
+    second: {fileID: 2100000, guid: d4ff6525be78d4a48b29a3f94fc32344, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
