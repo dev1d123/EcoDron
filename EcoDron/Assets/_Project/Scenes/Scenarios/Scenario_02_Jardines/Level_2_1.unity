@@ -14194,9 +14194,9 @@ MonoBehaviour:
   fingerHoldAngle: 18
   fingerAnimationSpeed: 16
   grabRadius: 1.8
-  holdPositionStiffness: 28
-  holdVelocityDamping: 18
-  maxCargoSwingTilt: 16
+  holdPositionStiffness: 65
+  holdVelocityDamping: 50
+  maxCargoSwingTilt: 8
   holdRotationSpeed: 10
   flingForceMultiplier: 1.45
   maxFlingBoost: 15

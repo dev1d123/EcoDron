@@ -9,6 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1664384576922446705}
+  - component: {fileID: 3137620233940539873}
+  - component: {fileID: 7033890028613688725}
   m_Layer: 0
   m_Name: Trash_Lata
   m_TagString: Untagged
@@ -33,6 +35,53 @@ Transform:
   - {fileID: 976614008162539718}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!54 &3137620233940539873
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5192426629078783923}
+  serializedVersion: 5
+  m_Mass: 0.6
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 1
+--- !u!114 &7033890028613688725
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5192426629078783923}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1c0d0a1b2c3d4e5f6a7b8c9d0e1f2a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Interaction.GrabbableObject
+  cargoName: Lata de Aluminio
+  mass: 0.6
+  attachPoint: {fileID: 4566319686111130998}
+  mainRenderer: {fileID: 0}
+  normalColor: {r: 0.2, g: 0.6, b: 0.9, a: 1}
+  targetedColor: {r: 0.1, g: 1, b: 0.6, a: 1}
+  grabbedColor: {r: 1, g: 0.8, b: 0.1, a: 1}
+  fallThresholdY: -15
 --- !u!1 &6487962463022530800
 GameObject:
   m_ObjectHideFlags: 0
@@ -44,6 +93,7 @@ GameObject:
   - component: {fileID: 976614008162539718}
   - component: {fileID: 816302051106997945}
   - component: {fileID: 1855728549235638366}
+  - component: {fileID: 1675249111895370693}
   m_Layer: 0
   m_Name: Lata_Cuerpo
   m_TagString: Untagged
@@ -124,6 +174,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &1675249111895370693
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6487962463022530800}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -5469860721182681008, guid: bc65c3ba41f35304ca16d3aec5f21c86, type: 3}
 --- !u!1 &7242754071860336088
 GameObject:
   m_ObjectHideFlags: 0
@@ -155,3 +227,4 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1664384576922446705}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+

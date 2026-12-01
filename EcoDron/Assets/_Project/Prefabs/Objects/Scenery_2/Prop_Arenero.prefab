@@ -156,6 +156,7 @@ GameObject:
   - component: {fileID: 5547067008352184886}
   - component: {fileID: 1316866736613368770}
   - component: {fileID: 8183225279353365334}
+  - component: {fileID: 4250731725503993455}
   m_Layer: 0
   m_Name: Arenero_Marco
   m_TagString: Untagged
@@ -236,3 +237,25 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &4250731725503993455
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4829098616851895543}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 3672676099405157070, guid: 202545b9e7b4b694baeab00f982c2749, type: 3}
