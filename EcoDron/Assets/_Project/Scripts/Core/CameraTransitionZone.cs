@@ -43,7 +43,7 @@ namespace EcoDron.Core
             return 1f / (1f + Mathf.Pow(ratio, 2.6f));
         }
 
-        private void OnDrawGizmos()
+        private void OnDrawGizmosSelected()
         {
             Gizmos.color = new Color(gizmoColor.r, gizmoColor.g, gizmoColor.b, 0.75f);
             Gizmos.DrawWireSphere(transform.position, innerRadius);
