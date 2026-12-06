@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Data.LevelDataSO
   levelId: 1.2
   levelNumber: 2
-  displayName: Las Canchas
-  wasteCount: 8
+  displayName: El Pasadizo Escolar
+  wasteCount: 3
   timeLimitSeconds: 100
   sceneName: Level_1_2
   thumbnail: {fileID: 21300000, guid: 74dff6425e78fd54d8510b92f763724b, type: 3}
