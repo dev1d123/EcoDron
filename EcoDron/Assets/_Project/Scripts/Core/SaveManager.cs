@@ -10,6 +10,10 @@ namespace EcoDron.Core
     {
         public string levelId;
         public int stars;
+        /// <summary>Fuel left over the last time this level was completed (carried into the next level).</summary>
+        public float fuelLeft;
+        /// <summary>Best score (0-100) reached in this level.</summary>
+        public int bestScore;
     }
 
     [Serializable]
@@ -254,6 +258,65 @@ namespace EcoDron.Core
 
             Save($"Nivel {levelId} -> {clamped}★");
             return true;
+        }
+
+        private static LevelSaveData FindOrCreateEntry(string levelId)
+        {
+            for (int i = 0; i < Data.levels.Count; i++)
+            {
+                if (Data.levels[i] != null && Data.levels[i].levelId == levelId)
+                {
+                    return Data.levels[i];
+                }
+            }
+
+            var entry = new LevelSaveData { levelId = levelId };
+            Data.levels.Add(entry);
+            return entry;
+        }
+
+        /// <summary>Fuel left over from the last completion of the given level (0 if never completed).</summary>
+        public static float GetLevelFuelLeft(string levelId)
+        {
+            if (string.IsNullOrEmpty(levelId) || Data.levels == null) return 0f;
+
+            for (int i = 0; i < Data.levels.Count; i++)
+            {
+                if (Data.levels[i] != null && Data.levels[i].levelId == levelId)
+                {
+                    return Mathf.Max(0f, Data.levels[i].fuelLeft);
+                }
+            }
+
+            return 0f;
+        }
+
+        public static int GetLevelBestScore(string levelId)
+        {
+            if (string.IsNullOrEmpty(levelId) || Data.levels == null) return 0;
+
+            for (int i = 0; i < Data.levels.Count; i++)
+            {
+                if (Data.levels[i] != null && Data.levels[i].levelId == levelId)
+                {
+                    return Data.levels[i].bestScore;
+                }
+            }
+
+            return 0;
+        }
+
+        /// <summary>Stores the outcome of a completed level: stars (only if better), best score and leftover fuel.</summary>
+        public static void SetLevelResult(string levelId, int stars, int score, float fuelLeft)
+        {
+            if (string.IsNullOrEmpty(levelId)) return;
+
+            LevelSaveData entry = FindOrCreateEntry(levelId);
+            entry.stars = Mathf.Max(entry.stars, Mathf.Clamp(stars, 0, 3));
+            entry.bestScore = Mathf.Max(entry.bestScore, Mathf.Clamp(score, 0, 100));
+            entry.fuelLeft = Mathf.Max(0f, fuelLeft);
+
+            Save($"Nivel {levelId} -> {entry.stars}★ | Puntaje {score}% | Combustible sobrante {fuelLeft:0.0}");
         }
 
         public static string BuildCompactSummary()

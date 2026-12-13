@@ -1,5 +1,7 @@
 using EcoDron.Core;
 using EcoDron.Data;
+using EcoDron.UI.Level;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 #if ENABLE_INPUT_SYSTEM
@@ -22,12 +24,19 @@ namespace EcoDron.Gameplay
         [SerializeField] private string scenarioSelectSceneName = "02_ScenarioSelect";
         [SerializeField] private string levelRouteSceneName = "03_LevelRoute";
 
+        [Header("HUD estándar (asignado por EcoDron/HUD/Estandarizar HUD de niveles)")]
+        [SerializeField] private TMP_FontAsset hudBoldFont;
+        [SerializeField] private TMP_FontAsset hudRegularFont;
+        [SerializeField] private Sprite hudStarFilled;
+        [SerializeField] private Sprite hudStarEmpty;
+
         [Header("Debug")]
-        [SerializeField] private bool showDebugOverlay = true;
+        [SerializeField] private bool showDebugOverlay = false;
 
         private ScenarioDataSO _scenario;
         private LevelDataSO _level;
         private LevelObjectiveController _objectiveController;
+        private LevelRunManager _run;
         private int _scenarioIndex = -1;
         private int _levelIndex = -1;
         private bool _isTransitioning;
@@ -43,6 +52,46 @@ namespace EcoDron.Gameplay
             ResolveLevelMetadata();
             ApplyLevelAtmosphere();
             _objectiveController = FindFirstObjectByType<LevelObjectiveController>();
+            SetupRunAndHud();
+        }
+
+        /// <summary>Adds the score/fuel rules and the standard HUD to every level automatically.</summary>
+        private void SetupRunAndHud()
+        {
+            _run = GetComponent<LevelRunManager>();
+            if (_run == null) _run = gameObject.AddComponent<LevelRunManager>();
+            _run.Initialize(_level, GetPreviousLevel());
+
+            // Every level needs a way to win: levels built without an objective controller get the default
+            // "trash into the bin" objective, which discovers bins and grabbable trash on its own.
+            if (_objectiveController == null && FindAnyObjectByType<TrashBinZone>() != null)
+            {
+                _objectiveController = gameObject.AddComponent<LevelObjectiveController>();
+            }
+
+            string scenarioTitle = _scenario != null ? _scenario.headerTitle : string.Empty;
+            string levelTitle = _level != null ? $"Nivel {_level.levelId}  ·  {_level.displayName}" : SceneManager.GetActiveScene().name;
+
+            var hud = new GameObject("[LevelHUD]").AddComponent<LevelHUD>();
+            hud.Initialize(this, _run, scenarioTitle, levelTitle, hudBoldFont, hudRegularFont, hudStarFilled, hudStarEmpty);
+        }
+
+        /// <summary>The level played right before this one in campaign order (crosses scenario boundaries).</summary>
+        private LevelDataSO GetPreviousLevel()
+        {
+            if (_scenario == null || _levelIndex < 0) return null;
+            if (_levelIndex > 0) return _scenario.levels[_levelIndex - 1];
+
+            for (int s = _scenarioIndex - 1; s >= 0; s--)
+            {
+                ScenarioDataSO previous = campaignDatabase.scenarios[s];
+                if (previous != null && previous.levels != null && previous.levels.Count > 0)
+                {
+                    return previous.levels[previous.levels.Count - 1];
+                }
+            }
+
+            return null;
         }
 
         private void ApplyLevelAtmosphere()
@@ -155,7 +204,15 @@ namespace EcoDron.Gameplay
                 return;
             }
 
-            MarkLevelCompletedWithoutTransition(3);
+            if (_run != null)
+            {
+                _run.CompleteLevel();
+            }
+            else
+            {
+                MarkLevelCompletedWithoutTransition(3);
+            }
+
             AdvanceAfterCompletion();
         }
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using EcoDron.Core;
 using EcoDron.Interaction;
@@ -21,6 +22,8 @@ namespace EcoDron.Gameplay
         [Header("Objective Settings")]
         [Tooltip("If > 0, overrides automatic count of GrabbableObjects in the scene.")]
         [SerializeField] private int targetTrashCountOverride = 0;
+        [Tooltip("Objective text shown by the standard level HUD.")]
+        [SerializeField] private string objectiveLabel = "Lleva la basura al tacho";
 
         [Header("HUD Objective")]
         [SerializeField] private TextMeshProUGUI objectiveHudText;
@@ -43,6 +46,10 @@ namespace EcoDron.Gameplay
         public int DepositedCount => _depositedCount;
         public bool IsVictoryTriggered => _victoryTriggered;
         public int RegisteredBinCount => _registeredBins.Count;
+        public string ObjectiveLabel => objectiveLabel;
+
+        /// <summary>Raised whenever the deposited/total counters change (deposited, total).</summary>
+        public event Action<int, int> OnProgressChanged;
 
         private void Awake()
         {
@@ -182,7 +189,12 @@ namespace EcoDron.Gameplay
                 }
             }
 
-            if (sessionController != null)
+            if (LevelRunManager.Instance != null)
+            {
+                // Stars, score and leftover fuel are computed and saved by the run manager; the standard HUD shows the result.
+                LevelRunManager.Instance.CompleteLevel();
+            }
+            else if (sessionController != null)
             {
                 sessionController.MarkLevelCompletedWithoutTransition(3);
             }
@@ -217,6 +229,8 @@ namespace EcoDron.Gameplay
 
         private void UpdateObjectiveHud()
         {
+            OnProgressChanged?.Invoke(_depositedCount, _totalTrashCount);
+
             if (objectiveHudText != null)
             {
                 objectiveHudText.text = _victoryTriggered

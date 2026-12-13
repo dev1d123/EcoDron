@@ -11659,7 +11659,11 @@ MonoBehaviour:
   levelId: 2.1
   scenarioSelectSceneName: 02_ScenarioSelect
   levelRouteSceneName: 03_LevelRoute
-  showDebugOverlay: 1
+  hudBoldFont: {fileID: 11400000, guid: 2c66429f82a8583448bb2faa3eb2dbe4, type: 2}
+  hudRegularFont: {fileID: 11400000, guid: d83fbf2bbf718fd449976ebea812e2ec, type: 2}
+  hudStarFilled: {fileID: 21300000, guid: e0397ffaa07b3a04c81dc28b281c0fed, type: 3}
+  hudStarEmpty: {fileID: 21300000, guid: fbf94c99dc2f0a5479a88f7aab662922, type: 3}
+  showDebugOverlay: 0
 --- !u!4 &669438363
 Transform:
   m_ObjectHideFlags: 0
@@ -37823,7 +37827,7 @@ MonoBehaviour:
   rotationSmoothSpeed: 2.4
   fovSmoothSpeed: 2.4
   allowManualCycleWithC: 1
-  showCameraModeHud: 1
+  showCameraModeHud: 0
 --- !u!1 &1949064903
 GameObject:
   m_ObjectHideFlags: 0
