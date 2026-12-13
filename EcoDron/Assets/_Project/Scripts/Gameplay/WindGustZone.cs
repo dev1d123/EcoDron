@@ -59,6 +59,16 @@ namespace EcoDron.Gameplay
         [Tooltip("Visual speed multiplier for moving wind streaks.")]
         [SerializeField, Min(0.2f)] private float streakSpeedMultiplier = 1.6f;
 
+        [Header("Optional Audio Feedback")]
+        [Tooltip("Optional 3D looping AudioSource modulated by wind intensity or intermittent fan state.")]
+        [SerializeField] private AudioSource windAudioSource;
+        [SerializeField, Range(0f, 1f)] private float activeAudioVolume = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float warningAudioVolume = 0.22f;
+        [SerializeField, Range(0f, 1f)] private float idleAudioVolume = 0.0f;
+        [SerializeField, Range(0.5f, 1.5f)] private float minAudioPitch = 0.85f;
+        [SerializeField, Range(0.5f, 1.5f)] private float maxAudioPitch = 1.05f;
+        [SerializeField, Min(0.5f)] private float audioFadeSpeed = 4.5f;
+
         private Material _indicatorMat;
         private float _currentBladeSpinSpeed;
         private Vector3 _baseAirflowScale = Vector3.one;
@@ -105,12 +115,25 @@ namespace EcoDron.Gameplay
                 }
             }
 
+            if (windAudioSource != null)
+            {
+                windAudioSource.loop = true;
+            }
+
             SyncVisualState(Time.time, 0f);
+        }
+
+        private void OnDisable()
+        {
+            if (windAudioSource != null && windAudioSource.isPlaying)
+            {
+                windAudioSource.Stop();
+            }
         }
 
         private void Update()
         {
-            if (!useIntermittentCycle && fanBladesPivot == null && airflowVisualRoot == null && statusIndicatorRenderer == null && (windStreakVisuals == null || windStreakVisuals.Length == 0))
+            if (!useIntermittentCycle && fanBladesPivot == null && airflowVisualRoot == null && statusIndicatorRenderer == null && windAudioSource == null && (windStreakVisuals == null || windStreakVisuals.Length == 0))
             {
                 return;
             }
@@ -280,6 +303,68 @@ namespace EcoDron.Gameplay
                         _indicatorMat.SetColor("_EmissionColor", Color.black);
                     }
                 }
+            }
+
+            SyncAudioState(time, deltaTime, active, warning);
+        }
+
+        private void SyncAudioState(float time, float deltaTime, bool active, bool warning)
+        {
+            if (windAudioSource == null || windAudioSource.clip == null) return;
+
+            float targetVolume;
+            float targetPitch;
+
+            if (useIntermittentCycle)
+            {
+                if (active)
+                {
+                    targetVolume = activeAudioVolume;
+                    targetPitch = maxAudioPitch;
+                }
+                else if (warning)
+                {
+                    targetVolume = warningAudioVolume;
+                    targetPitch = minAudioPitch;
+                }
+                else
+                {
+                    targetVolume = idleAudioVolume;
+                    targetPitch = minAudioPitch;
+                }
+            }
+            else
+            {
+                float speed = EvaluateWindSpeedAtTime(time);
+                float t = (gustPeakSpeed > baseWindSpeed + 0.001f)
+                    ? Mathf.InverseLerp(baseWindSpeed, gustPeakSpeed, speed)
+                    : (speed > 0.001f ? 1f : 0f);
+                targetVolume = Mathf.Lerp(idleAudioVolume, activeAudioVolume, t);
+                targetPitch = Mathf.Lerp(minAudioPitch, maxAudioPitch, t);
+            }
+
+            if (deltaTime <= 0f)
+            {
+                windAudioSource.volume = targetVolume;
+                windAudioSource.pitch = targetPitch;
+            }
+            else
+            {
+                windAudioSource.volume = Mathf.MoveTowards(windAudioSource.volume, targetVolume, deltaTime * audioFadeSpeed);
+                windAudioSource.pitch = Mathf.MoveTowards(windAudioSource.pitch, targetPitch, deltaTime * audioFadeSpeed);
+            }
+
+            if (targetVolume > 0.005f)
+            {
+                if (!windAudioSource.isPlaying)
+                {
+                    windAudioSource.loop = true;
+                    windAudioSource.Play();
+                }
+            }
+            else if (windAudioSource.volume <= 0.001f && windAudioSource.isPlaying)
+            {
+                windAudioSource.Pause();
             }
         }
 

@@ -43,7 +43,15 @@ namespace EcoDron.Gameplay
         [SerializeField] private Color idleArcColor = new Color(1f, 0.85f, 0.35f, 0.16f);
         [SerializeField] private Color activeArcColor = new Color(1f, 0.45f, 0.15f, 0.55f);
 
+        [Header("Audio")]
+        [Tooltip("Optional 3D AudioSource played each time a ball is launched.")]
+        [SerializeField] private AudioSource launchAudioSource;
+        [Tooltip("One-shot clip played on launch (falls back to launchAudioSource.clip if omitted).")]
+        [SerializeField] private AudioClip launchClip;
+        [SerializeField] private Vector2 launchPitchRange = new Vector2(0.95f, 1.05f);
+
         private float _elapsed;
+        private bool _wasInFlight;
         private float _hitCooldownTimer;
         private DroneController _knockbackTarget;
         private Vector3 _knockbackVelocity;
@@ -59,6 +67,7 @@ namespace EcoDron.Gameplay
         {
             float cycle = Mathf.Max(flightDuration + 0.5f, launchInterval);
             _elapsed = phaseOffset * cycle;
+            _wasInFlight = _elapsed > 0.05f && _elapsed < flightDuration;
 
             if (warningMarkerRenderer != null)
             {
@@ -121,6 +130,12 @@ namespace EcoDron.Gameplay
             }
 
             bool inFlight = _elapsed < flightDuration;
+            if (inFlight && !_wasInFlight)
+            {
+                PlayLaunchAudio();
+            }
+            _wasInFlight = inFlight;
+
             float clampedWarn = Mathf.Min(warningDuration, cycle - flightDuration);
             bool inWarning = !inFlight && clampedWarn > 0.01f && _elapsed >= (cycle - clampedWarn);
 
@@ -140,6 +155,18 @@ namespace EcoDron.Gameplay
             }
 
             UpdateVisualCues(inFlight, inWarning);
+        }
+
+        private void PlayLaunchAudio()
+        {
+            if (launchAudioSource == null) return;
+            AudioClip clipToPlay = launchClip != null ? launchClip : launchAudioSource.clip;
+            if (clipToPlay == null) return;
+
+            float minPitch = Mathf.Min(launchPitchRange.x, launchPitchRange.y);
+            float maxPitch = Mathf.Max(launchPitchRange.x, launchPitchRange.y);
+            launchAudioSource.pitch = Random.Range(minPitch, maxPitch);
+            launchAudioSource.PlayOneShot(clipToPlay);
         }
 
         private void FixedUpdate()

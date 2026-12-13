@@ -30,6 +30,7 @@ namespace EcoDron.EditorTools
         private const string MaterialsFolder = "Assets/_Project/Materials/ClassroomGreybox";
         private const string BoldFontSdfPath = "Assets/_Project/Fonts/TrebuchetMS_Bold SDF.asset";
         private const string RegularFontSdfPath = "Assets/_Project/Fonts/TrebuchetMS_Regular SDF.asset";
+        private const string AmbientClassroomAudioPath = "Assets/_Project/Audio/SFX/Capitulo_1/fondo_salon_de_clases.ogg";
 
         private static readonly Color SlateTextColor = new Color32(22, 50, 59, 255);
 
@@ -188,11 +189,28 @@ namespace EcoDron.EditorTools
                 LevelSkyboxAssigner.ApplyAtmosphereToCurrentScene(level1Data);
             }
 
+            // 11. Ambient 2D Audio (Classroom background)
+            BuildAmbientAudio(AmbientClassroomAudioPath, 0.25f);
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
             Debug.Log($"<b><color=#00FF7F>[Level1GreyboxBuilder]</color></b> Aula peruana amplia 2.5D (Dron {DroneScale:F2}x, 36m x 9.6m) construida en: {ScenePath}");
+        }
+
+        private static void BuildAmbientAudio(string clipAssetPath, float volume)
+        {
+            AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(clipAssetPath);
+            GameObject audioGo = new GameObject("[Audio_Ambiente]");
+            AudioSource source = audioGo.AddComponent<AudioSource>();
+            source.clip = clip;
+            source.playOnAwake = true;
+            source.loop = true;
+            source.spatialBlend = 0f;
+            source.volume = volume;
+            source.dopplerLevel = 0f;
+            source.priority = 160;
         }
 
         // =====================================================================

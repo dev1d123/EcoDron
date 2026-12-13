@@ -37,6 +37,10 @@ namespace EcoDron.EditorTools
         private const string TrashCanPrefabPath = "Assets/_Project/Prefabs/Waste/Trash_Lata.prefab";
         private const string TrashBagPrefabPath = "Assets/_Project/Prefabs/Waste/Trash_BolsaBasura.prefab";
 
+        private const string AmbientCourtyardAudioPath = "Assets/_Project/Audio/SFX/Capitulo_1/fondo_patio.ogg";
+        private const string BallKickAudioPath = "Assets/_Project/Audio/SFX/Capitulo_1/sonido_pateo_pelota.ogg";
+        private const string ExteriorWindAudioPath = "Assets/_Project/Audio/SFX/Capitulo_1/sonido_viento_exterior.ogg";
+
         private static readonly Color SlateTextColor = new Color32(22, 50, 59, 255);
 
         private struct CourtyardMaterials
@@ -188,6 +192,9 @@ namespace EcoDron.EditorTools
             {
                 LevelSkyboxAssigner.ApplyAtmosphereToCurrentScene(levelData);
             }
+
+            // 12. Ambient 2D Audio (Courtyard background)
+            BuildAmbientAudio(AmbientCourtyardAudioPath, 0.25f);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
@@ -506,6 +513,7 @@ namespace EcoDron.EditorTools
             Object.DestroyImmediate(ball.GetComponent<Collider>());
 
             ParabolicBallLauncher launcher = root.AddComponent<ParabolicBallLauncher>();
+            AudioSource kickAudio = Configure3DAudioSource(root, BallKickAudioPath, false, false, 0.80f, 16f, 55f);
             SerializedObject so = new SerializedObject(launcher);
             so.FindProperty("startOffset").vector3Value = Vector3.zero;
             so.FindProperty("endOffset").vector3Value = endOffset;
@@ -521,6 +529,9 @@ namespace EcoDron.EditorTools
             so.FindProperty("ballTransform").objectReferenceValue = ball.transform;
             so.FindProperty("warningMarkerRenderer").objectReferenceValue = warnBeacon.GetComponent<Renderer>();
             so.FindProperty("showArcPreviewLine").boolValue = true;
+            so.FindProperty("launchAudioSource").objectReferenceValue = kickAudio;
+            so.FindProperty("launchClip").objectReferenceValue = kickAudio.clip;
+            so.FindProperty("launchPitchRange").vector2Value = new Vector2(0.95f, 1.05f);
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -568,6 +579,7 @@ namespace EcoDron.EditorTools
             }
 
             WindGustZone wind = go.AddComponent<WindGustZone>();
+            AudioSource windAudio = Configure3DAudioSource(go, ExteriorWindAudioPath, false, true, 0.24f, 20f, 48f);
             SerializedObject so = new SerializedObject(wind);
             so.FindProperty("windDirection").vector3Value = Vector3.right;
             so.FindProperty("baseWindSpeed").floatValue = 2.2f;
@@ -578,6 +590,13 @@ namespace EcoDron.EditorTools
             so.FindProperty("useIntermittentCycle").boolValue = false;
             so.FindProperty("streakTravelSpan").floatValue = 28.0f;
             so.FindProperty("streakSpeedMultiplier").floatValue = 2.2f;
+            so.FindProperty("windAudioSource").objectReferenceValue = windAudio;
+            so.FindProperty("activeAudioVolume").floatValue = 0.55f;
+            so.FindProperty("warningAudioVolume").floatValue = 0.24f;
+            so.FindProperty("idleAudioVolume").floatValue = 0.24f;
+            so.FindProperty("minAudioPitch").floatValue = 0.94f;
+            so.FindProperty("maxAudioPitch").floatValue = 1.06f;
+            so.FindProperty("audioFadeSpeed").floatValue = 3.5f;
 
             SerializedProperty streakProp = so.FindProperty("windStreakVisuals");
             streakProp.arraySize = streaks.Length;
@@ -1149,6 +1168,44 @@ namespace EcoDron.EditorTools
             tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.raycastTarget = false;
             return tmp;
+        }
+
+        private static void BuildAmbientAudio(string clipAssetPath, float volume)
+        {
+            AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(clipAssetPath);
+            GameObject audioGo = new GameObject("[Audio_Ambiente]");
+            AudioSource source = audioGo.AddComponent<AudioSource>();
+            source.clip = clip;
+            source.playOnAwake = true;
+            source.loop = true;
+            source.spatialBlend = 0f;
+            source.volume = volume;
+            source.dopplerLevel = 0f;
+            source.priority = 160;
+        }
+
+        private static AudioSource Configure3DAudioSource(
+            GameObject target,
+            string clipAssetPath,
+            bool playOnAwake,
+            bool loop,
+            float volume,
+            float minDistance,
+            float maxDistance)
+        {
+            AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(clipAssetPath);
+            AudioSource source = target.GetComponent<AudioSource>();
+            if (source == null) source = target.AddComponent<AudioSource>();
+            source.clip = clip;
+            source.playOnAwake = playOnAwake;
+            source.loop = loop;
+            source.volume = volume;
+            source.spatialBlend = 1f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = minDistance;
+            source.maxDistance = maxDistance;
+            source.dopplerLevel = 0f;
+            return source;
         }
 
         private static void EnsureFolder(string assetPath)

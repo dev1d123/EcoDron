@@ -39,6 +39,15 @@ namespace EcoDron.Gameplay
         [Tooltip("Initial normalized phase offset [0..1] to stagger multiple obstacles.")]
         [SerializeField, Range(0f, 1f)] private float phaseOffset = 0f;
 
+        [Header("Optional Audio")]
+        [Tooltip("Optional 3D looping AudioSource modulated by obstacle movement speed.")]
+        [SerializeField] private AudioSource movementAudioSource;
+        [Tooltip("When enabled, modulates volume with movement speed and pauses cleanly during endpoint stops.")]
+        [SerializeField] private bool modulateVolumeBySpeed = false;
+        [SerializeField, Range(0f, 1f)] private float maxAudioVolume = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float idleAudioVolume = 0.0f;
+        [SerializeField, Min(0.5f)] private float audioFadeSpeed = 5.0f;
+
         private Rigidbody _rb;
         private Vector3 _originPosition;
         private Quaternion _originRotation;
@@ -54,6 +63,20 @@ namespace EcoDron.Gameplay
             _originPosition = transform.position;
             _originRotation = transform.rotation;
             _elapsed = phaseOffset * Mathf.Max(0.5f, cycleDuration);
+
+            if (modulateVolumeBySpeed && movementAudioSource != null)
+            {
+                movementAudioSource.loop = true;
+                UpdateMovementAudio(EvaluateNormalizedSpeed(_elapsed, Mathf.Max(0.5f, cycleDuration)), 0f);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (modulateVolumeBySpeed && movementAudioSource != null && movementAudioSource.isPlaying)
+            {
+                movementAudioSource.Stop();
+            }
         }
 
         private void FixedUpdate()
@@ -80,6 +103,58 @@ namespace EcoDron.Gameplay
 
                 if (_rb != null) _rb.MoveRotation(targetRot);
                 else transform.rotation = targetRot;
+            }
+
+            if (modulateVolumeBySpeed)
+            {
+                UpdateMovementAudio(EvaluateNormalizedSpeed(_elapsed, duration), Time.fixedDeltaTime);
+            }
+        }
+
+        private float EvaluateNormalizedSpeed(float time, float duration)
+        {
+            if (motionMode == ObstacleMotionMode.LinearPingPong)
+            {
+                float halfCycle = duration * 0.5f;
+                float clampedPause = Mathf.Clamp(endPauseSeconds, 0f, halfCycle * 0.45f);
+                float moveTime = Mathf.Max(0.05f, halfCycle - clampedPause);
+                float localTime = Mathf.Repeat(time, duration);
+                float segTime = localTime < halfCycle ? localTime : (localTime - halfCycle);
+                if (segTime >= moveTime) return 0f;
+
+                float u = Mathf.Clamp01(segTime / moveTime);
+                return Mathf.Clamp01(Mathf.Sin(u * Mathf.PI) * 1.35f);
+            }
+
+            float anglePhase = (time / duration) * Mathf.PI * 2f;
+            return Mathf.Abs(Mathf.Cos(anglePhase));
+        }
+
+        private void UpdateMovementAudio(float normalizedSpeed, float deltaTime)
+        {
+            if (movementAudioSource == null || movementAudioSource.clip == null) return;
+
+            float targetVolume = Mathf.Lerp(idleAudioVolume, maxAudioVolume, Mathf.Clamp01(normalizedSpeed));
+            if (deltaTime <= 0f)
+            {
+                movementAudioSource.volume = targetVolume;
+            }
+            else
+            {
+                movementAudioSource.volume = Mathf.MoveTowards(movementAudioSource.volume, targetVolume, deltaTime * audioFadeSpeed);
+            }
+
+            if (targetVolume > 0.005f)
+            {
+                if (!movementAudioSource.isPlaying)
+                {
+                    movementAudioSource.loop = true;
+                    movementAudioSource.Play();
+                }
+            }
+            else if (movementAudioSource.volume <= 0.001f && movementAudioSource.isPlaying)
+            {
+                movementAudioSource.Pause();
             }
         }
 
