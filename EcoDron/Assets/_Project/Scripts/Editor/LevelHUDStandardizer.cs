@@ -22,6 +22,16 @@ namespace EcoDron.EditorTools
         private const string RegularFontPath = "Assets/_Project/Fonts/TrebuchetMS_Regular SDF.asset";
         private const string StarFilledPath = "Assets/_Project/Textures/UI/Icons/Star_Filled.png";
         private const string StarEmptyPath = "Assets/_Project/Textures/UI/Icons/Star_Empty.png";
+        private const string SparksMaterialPath = "Assets/_Project/Materials/DroneIntegrity/DroneCrashSparks_Mat.mat";
+        private const string DroneSfxFolder = "Assets/_Project/Audio/SFX/Drone/";
+
+        // Chassis parts that rust/darken as integrity drops (same set as Level 3.3).
+        private static readonly string[] ChassisParts =
+        {
+            "Arm_BL", "Arm_BR", "Arm_FL", "Arm_FR", "Fuselage_Main", "Fuselage_TopDeck",
+            "MotorHub_BL", "MotorHub_BR", "MotorHub_FL", "MotorHub_FR",
+            "PropGuard_BL", "PropGuard_BR", "PropGuard_FL", "PropGuard_FR"
+        };
 
         // Legacy per-scene HUD pieces now provided by LevelHUD.
         private static readonly HashSet<string> LegacyObjects = new HashSet<string>
@@ -51,6 +61,9 @@ namespace EcoDron.EditorTools
             var fontRegular = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(RegularFontPath);
             var starOn = AssetDatabase.LoadAssetAtPath<Sprite>(StarFilledPath);
             var starOff = AssetDatabase.LoadAssetAtPath<Sprite>(StarEmptyPath);
+
+            var sparksMaterial = AssetDatabase.LoadAssetAtPath<Material>(SparksMaterialPath);
+            AudioClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>(DroneSfxFolder + name + ".wav");
 
             string[] guids = AssetDatabase.FindAssets("t:Scene Level_", new[] { ScenariosFolder });
             foreach (string guid in guids)
@@ -112,6 +125,48 @@ namespace EcoDron.EditorTools
                     so.FindProperty("showDebugOverlay").boolValue = false;
                     so.ApplyModifiedPropertiesWithoutUndo();
                     changes.Add("LevelSession configurado");
+                }
+
+                foreach (DroneController drone in Object.FindObjectsByType<DroneController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    GameObject droneGo = drone.gameObject;
+
+                    // Old spark effect replaced by DroneCrashFX.
+                    foreach (DroneImpactSparks oldSparks in droneGo.GetComponents<DroneImpactSparks>())
+                    {
+                        Object.DestroyImmediate(oldSparks);
+                        changes.Add("quitado DroneImpactSparks");
+                    }
+
+                    var integrity = droneGo.GetComponent<DroneIntegrityController>();
+                    if (integrity == null)
+                    {
+                        integrity = droneGo.AddComponent<DroneIntegrityController>();
+                        var renderers = new List<Renderer>();
+                        foreach (Renderer r in droneGo.GetComponentsInChildren<Renderer>(true))
+                        {
+                            if (System.Array.IndexOf(ChassisParts, r.name) >= 0) renderers.Add(r);
+                        }
+
+                        var integritySo = new SerializedObject(integrity);
+                        SerializedProperty list = integritySo.FindProperty("chassisRenderers");
+                        list.arraySize = renderers.Count;
+                        for (int i = 0; i < renderers.Count; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = renderers[i];
+                        integritySo.ApplyModifiedPropertiesWithoutUndo();
+                        changes.Add($"DroneIntegrityController ({renderers.Count} piezas)");
+                    }
+
+                    var fx = droneGo.GetComponent<DroneCrashFX>();
+                    if (fx == null) fx = droneGo.AddComponent<DroneCrashFX>();
+                    var fxSo = new SerializedObject(fx);
+                    fxSo.FindProperty("sparksMaterial").objectReferenceValue = sparksMaterial;
+                    fxSo.FindProperty("impactHeavy").objectReferenceValue = Clip("drone_impact_heavy");
+                    fxSo.FindProperty("impactMedium").objectReferenceValue = Clip("drone_impact_medium");
+                    fxSo.FindProperty("impactLight").objectReferenceValue = Clip("drone_impact_light");
+                    fxSo.FindProperty("scrapeLoop").objectReferenceValue = Clip("drone_weld_scrape_loop");
+                    fxSo.FindProperty("sparkCrackle").objectReferenceValue = Clip("drone_spark_crackle");
+                    fxSo.ApplyModifiedPropertiesWithoutUndo();
+                    changes.Add("DroneCrashFX");
                 }
 
                 // Debug camera banner (bottom-center) would cover the standard controls hint.

@@ -24,6 +24,7 @@ namespace EcoDron.UI.Level
         private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
         private const float Margin = 32f;
         private const float CardHeight = 150f;
+        private const float ScoreCardWidth = 340f;
         private const float HintVisibleSeconds = 12f;
 
         private static readonly Color PanelColor = new Color32(8, 26, 38, 228);
@@ -58,6 +59,12 @@ namespace EcoDron.UI.Level
         private TextMeshProUGUI _scoreValue;
         private TextMeshProUGUI _scoreCaption;
         private Image[] _pips;
+        private RectTransform _integrityFill;
+        private Image _integrityFillImage;
+        private RectTransform _integrityGhost;
+        private float _integrityShown = 1f;
+        private float _ghostValue = 1f;
+        private float _ghostHold;
         private TextMeshProUGUI _penaltyText;
         private CanvasGroup _hintGroup;
         private TextMeshProUGUI _hintText;
@@ -105,7 +112,8 @@ namespace EcoDron.UI.Level
             BuildResultPopup();
 
             _run.OnFuelChanged += HandleFuelChanged;
-            _run.OnCollision += HandleCollision;
+            _run.OnImpact += HandleImpact;
+            _run.OnIntegrityChanged += HandleIntegrityChanged;
             _run.OnStateChanged += HandleStateChanged;
 
             _objective = FindFirstObjectByType<LevelObjectiveController>();
@@ -122,7 +130,8 @@ namespace EcoDron.UI.Level
             }
 
             HandleFuelChanged(_run.Fuel, _run.StartFuel);
-            RefreshScore(_run.Collisions);
+            HandleIntegrityChanged(_run.Integrity / 100f);
+            RefreshCrashes();
         }
 
         private void OnDestroy()
@@ -130,7 +139,8 @@ namespace EcoDron.UI.Level
             if (_run != null)
             {
                 _run.OnFuelChanged -= HandleFuelChanged;
-                _run.OnCollision -= HandleCollision;
+                _run.OnImpact -= HandleImpact;
+                _run.OnIntegrityChanged -= HandleIntegrityChanged;
                 _run.OnStateChanged -= HandleStateChanged;
             }
 
@@ -180,6 +190,10 @@ namespace EcoDron.UI.Level
                 _shake = Mathf.Max(0f, _shake - dt * 3f);
                 _scoreCard.anchoredPosition = _scoreCardHome + Random.insideUnitCircle * (14f * _shake);
             }
+
+            if (_ghostHold > 0f) _ghostHold -= dt;
+            else if (_ghostValue > _integrityShown) _ghostValue = Mathf.MoveTowards(_ghostValue, _integrityShown, dt * 0.6f);
+            _integrityGhost.anchorMax = new Vector2(_ghostValue, 1f);
 
             if (_penaltyTimer > 0f)
             {
@@ -236,26 +250,40 @@ namespace EcoDron.UI.Level
             if (fuel >= 2f) _fuelValue.color = Color.white;
         }
 
-        private void HandleCollision(int collisions, Vector3 point)
+        private void HandleImpact(Vector3 point, Vector3 normal, float severity, float damage, bool hardCrash)
         {
-            RefreshScore(collisions);
-            _flash = 1f;
-            _shake = 1f;
+            if (damage <= 0f) return;
+
+            // Feedback scales with the force of the hit.
+            _flash = Mathf.Max(_flash, Mathf.Lerp(0.35f, 1f, severity));
+            _shake = Mathf.Max(_shake, Mathf.Lerp(0.3f, 1f, severity));
             _penaltyTimer = 1.2f;
-            _penaltyText.text = $"-{100 / LevelRunManager.MaxCollisions}%";
+            _penaltyText.text = $"-{Mathf.Max(1, Mathf.RoundToInt(damage))}%";
+            _ghostHold = 0.45f;
+            if (hardCrash) RefreshCrashes();
         }
 
-        private void RefreshScore(int collisions)
+        private void HandleIntegrityChanged(float normalized)
         {
+            _integrityShown = normalized;
             int score = _run.Score;
             _scoreValue.text = $"{score}%";
-            _scoreValue.color = score >= 80 ? Color.white : score >= 40 ? Amber : Red;
-            _scoreCaption.text = $"Choques {collisions} / {LevelRunManager.MaxCollisions}";
+            Color color = normalized > 0.6f ? Green : normalized > 0.3f ? Amber : Red;
+            _scoreValue.color = normalized > 0.6f ? Color.white : color;
+            _integrityFillImage.color = color;
+            _integrityFill.anchorMax = new Vector2(normalized, 1f);
+            if (_ghostValue < normalized) _ghostValue = normalized;
+        }
+
+        private void RefreshCrashes()
+        {
+            int collisions = _run.Collisions;
+            _scoreCaption.text = $"Choques fuertes {collisions} / {LevelRunManager.MaxCollisions}";
 
             for (int i = 0; i < _pips.Length; i++)
             {
                 bool lost = i >= LevelRunManager.MaxCollisions - collisions;
-                _pips[i].color = lost ? new Color(Red.r, Red.g, Red.b, 0.35f) : Green;
+                _pips[i].color = lost ? Red : new Color(1f, 1f, 1f, 0.25f);
             }
         }
 
@@ -268,7 +296,7 @@ namespace EcoDron.UI.Level
                 _popupTitle.color = Green;
                 _popupMessage.text = $"¡Excelente trabajo! Dejaste limpio <b>{levelLabel}</b>.";
                 _popupStats.text =
-                    $"Puntaje <b>{_run.Score}%</b>     •     Choques <b>{_run.Collisions} / {LevelRunManager.MaxCollisions}</b>\n" +
+                    $"Integridad <b>{_run.Score}%</b>     •     Choques fuertes <b>{_run.Collisions} / {LevelRunManager.MaxCollisions}</b>\n" +
                     $"Combustible sobrante <b>{_run.Fuel:0.0}</b>  <color=#72E8E1>→ se suma al siguiente nivel</color>";
                 _starsRow.SetActive(true);
                 _popupStats.rectTransform.anchoredPosition = new Vector2(-320f, -282f);
@@ -294,14 +322,17 @@ namespace EcoDron.UI.Level
                 _popupTitle.color = Red;
                 _popupMessage.text = _run.LoseReason == LevelLoseReason.OutOfFuel
                     ? "El dron se quedó <b>sin combustible</b>.\nVuela directo al objetivo para gastar menos."
-                    : $"El dron chocó <b>{LevelRunManager.MaxCollisions} veces</b> y quedó averiado.\nEsquiva los obstáculos con cuidado.";
+                    : _run.LoseReason == LevelLoseReason.Destroyed
+                        ? "¡La integridad del dron llegó a <b>0%</b>!\nLos golpes fuertes y los roces lo destrozaron."
+                        : $"El dron sufrió <b>{LevelRunManager.MaxCollisions} choques fuertes</b> y quedó averiado.\nEsquiva los obstáculos con cuidado.";
                 _popupStats.text =
-                    $"Puntaje <b>{_run.Score}%</b>     •     Choques <b>{_run.Collisions} / {LevelRunManager.MaxCollisions}</b>\n" +
+                    $"Integridad <b>{_run.Score}%</b>     •     Choques fuertes <b>{_run.Collisions} / {LevelRunManager.MaxCollisions}</b>\n" +
                     $"Combustible <b>{_run.Fuel:0.0}</b>";
                 _starsRow.SetActive(false);
                 _popupStats.rectTransform.anchoredPosition = new Vector2(-320f, -200f);
                 _nextButton.SetActive(false);
-                _popupDelay = 0.4f;
+                // Let the last crash sparks play before freezing the game.
+                _popupDelay = 0.9f;
             }
         }
 
@@ -355,31 +386,48 @@ namespace EcoDron.UI.Level
 
         private void BuildScoreCard()
         {
-            _scoreCard = Panel(transform, "Card_Score", new Vector2(1f, 1f), new Vector2(-Margin, -Margin), new Vector2(300f, CardHeight), PanelColor);
+            _scoreCard = Panel(transform, "Card_Integrity", new Vector2(1f, 1f), new Vector2(-Margin, -Margin), new Vector2(ScoreCardWidth, CardHeight), PanelColor);
             _scoreCardHome = _scoreCard.anchoredPosition;
 
-            Label(_scoreCard, "Text_Title", new Vector2(0f, 1f), new Vector2(24f, -16f), new Vector2(150f, 26f), "PUNTAJE", 18f, Accent, true, TextAlignmentOptions.Left);
+            Label(_scoreCard, "Text_Title", new Vector2(0f, 1f), new Vector2(24f, -16f), new Vector2(200f, 26f), "INTEGRIDAD", 18f, Accent, true, TextAlignmentOptions.Left);
             _scoreValue = Label(_scoreCard, "Text_Value", new Vector2(1f, 1f), new Vector2(-22f, -8f), new Vector2(150f, 52f), "100%", 40f, Color.white, true, TextAlignmentOptions.Right);
+
+            RectTransform track = Panel(_scoreCard, "Bar_Track", new Vector2(0f, 1f), new Vector2(24f, -76f), new Vector2(ScoreCardWidth - 48f, 22f), TrackColor);
+            _integrityGhost = StretchBar(track, "Bar_Ghost", new Color(1f, 1f, 1f, 0.85f)).rectTransform;
+            _integrityFillImage = StretchBar(track, "Bar_Fill", Green);
+            _integrityFill = _integrityFillImage.rectTransform;
+
+            _scoreCaption = Label(_scoreCard, "Text_Caption", new Vector2(0f, 1f), new Vector2(24f, -112f), new Vector2(200f, 26f), string.Empty, 17f, Dim, false, TextAlignmentOptions.Left);
 
             _pips = new Image[LevelRunManager.MaxCollisions];
             for (int i = 0; i < _pips.Length; i++)
             {
-                RectTransform pip = Rect(_scoreCard, $"Pip_{i + 1}", new Vector2(0f, 1f), new Vector2(26f + i * 40f, -74f), new Vector2(28f, 28f));
+                RectTransform pip = Rect(_scoreCard, $"Pip_{i + 1}", new Vector2(1f, 1f), new Vector2(-24f - (LevelRunManager.MaxCollisions - 1 - i) * 22f, -116f), new Vector2(16f, 16f));
                 _pips[i] = pip.gameObject.AddComponent<Image>();
                 _pips[i].sprite = CircleSprite();
-                _pips[i].color = Green;
                 _pips[i].raycastTarget = false;
             }
-
-            _scoreCaption = Label(_scoreCard, "Text_Caption", new Vector2(0f, 1f), new Vector2(24f, -112f), new Vector2(260f, 26f), string.Empty, 17f, Dim, false, TextAlignmentOptions.Left);
 
             _penaltyText = Label(transform, "Text_Penalty", new Vector2(1f, 1f), new Vector2(-24f, -CardHeight - 8f), new Vector2(200f, 44f), string.Empty, 34f, Red, true, TextAlignmentOptions.Right);
             _penaltyText.alpha = 0f;
         }
 
+        private static Image StretchBar(Transform track, string name, Color color)
+        {
+            RectTransform rt = Rect(track, name, Vector2.zero, Vector2.zero, Vector2.zero);
+            Stretch(rt);
+            Image image = rt.gameObject.AddComponent<Image>();
+            image.sprite = RoundedSprite();
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 2f;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
         private void BuildFuelCard()
         {
-            RectTransform card = Panel(transform, "Card_Fuel", new Vector2(1f, 1f), new Vector2(-Margin - 300f - 16f, -Margin), new Vector2(380f, CardHeight), PanelColor);
+            RectTransform card = Panel(transform, "Card_Fuel", new Vector2(1f, 1f), new Vector2(-Margin - ScoreCardWidth - 16f, -Margin), new Vector2(380f, CardHeight), PanelColor);
 
             Label(card, "Text_Title", new Vector2(0f, 1f), new Vector2(24f, -16f), new Vector2(200f, 26f), "COMBUSTIBLE", 18f, Accent, true, TextAlignmentOptions.Left);
             _fuelValue = Label(card, "Text_Value", new Vector2(1f, 1f), new Vector2(-22f, -8f), new Vector2(150f, 52f), "10.0", 40f, Color.white, true, TextAlignmentOptions.Right);

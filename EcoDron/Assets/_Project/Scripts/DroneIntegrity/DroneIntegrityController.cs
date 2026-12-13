@@ -42,6 +42,19 @@ namespace EcoDron.Drone
         private MaterialPropertyBlock block;
         private float nextContactTime;
         private float appliedIntegrity = 1f;
+        private bool externalDamage;
+
+        /// <summary>
+        /// When enabled (by LevelRunManager) this component no longer computes damage from contacts:
+        /// it only shows the wear of the integrity it is given through <see cref="SetExternalIntegrity"/>.
+        /// </summary>
+        public void UseExternalDamage(bool enabled) => externalDamage = enabled;
+
+        public void SetExternalIntegrity(float normalized)
+        {
+            currentIntegrity = Mathf.Clamp01(normalized) * maxIntegrity;
+            RefreshIntegrity();
+        }
 
         private void Awake()
         {
@@ -81,7 +94,7 @@ namespace EcoDron.Drone
 
         private void HandleContact(Collision collision, bool scraping)
         {
-            if (!isActiveAndEnabled || Time.time < nextContactTime) return;
+            if (externalDamage || !isActiveAndEnabled || Time.time < nextContactTime) return;
 
             ContactPoint contact = collision.contactCount > 0 ? collision.GetContact(0) : default;
             Vector3 point = contact.point;

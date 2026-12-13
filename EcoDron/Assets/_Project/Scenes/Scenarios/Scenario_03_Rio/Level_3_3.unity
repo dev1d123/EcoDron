@@ -45469,7 +45469,7 @@ PrefabInstance:
       addedObject: {fileID: 1848708338}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2d53b64c17dc41440bcfa6d709b60f2c, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1848708337}
+      addedObject: {fileID: 1848708339}
   m_SourcePrefab: {fileID: 100100000, guid: 2d53b64c17dc41440bcfa6d709b60f2c, type: 3}
 --- !u!1 &1848708330 stripped
 GameObject:
@@ -45599,20 +45599,6 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 112
   m_CollisionDetection: 1
---- !u!114 &1848708337
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1848708330}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c5aaeefedc1a29f8c8ddd4eaf5c50928, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Drone.DroneImpactSparks
-  sparksMaterial: {fileID: 2100000, guid: 1768b27479036f0acbf8e5a77c9d1bb1, type: 2}
-  lowIntegrityThreshold: 0.75
 --- !u!114 &1848708338
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -45642,6 +45628,27 @@ MonoBehaviour:
   - {fileID: 1521429168}
   - {fileID: 1521429167}
   - {fileID: 1521429166}
+--- !u!114 &1848708339
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1848708330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1165cc04335d3694e8872ce38fdc5672, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Drone.DroneCrashFX
+  sparksMaterial: {fileID: 2100000, guid: dee52aa95515d1f4a8f3c0d5aed5b9b9, type: 2}
+  arcColor: {r: 0.72, g: 0.86, b: 1, a: 1}
+  impactHeavy: {fileID: 8300000, guid: cdccb6106a62c4c41a907e39ab525b24, type: 3}
+  impactMedium: {fileID: 8300000, guid: 26b5e44815922a34f800ec706284b477, type: 3}
+  impactLight: {fileID: 8300000, guid: c54bd2c8d4532ba4d9c902c05f397108, type: 3}
+  scrapeLoop: {fileID: 8300000, guid: 9fe97b8b8de551b44907bf0f5ee630b0, type: 3}
+  sparkCrackle: {fileID: 8300000, guid: b4399be76aaffa04b86245a6b3e4bdb9, type: 3}
+  volume: 0.9
+  shortCircuitBelow: 0.4
 --- !u!1001 &1849530666
 PrefabInstance:
   m_ObjectHideFlags: 0
