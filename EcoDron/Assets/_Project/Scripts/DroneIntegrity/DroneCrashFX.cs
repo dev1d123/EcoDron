@@ -91,7 +91,7 @@ namespace EcoDron.Drone
 
         // ------------------------------------------------------------------ events
 
-        private void HandleImpact(Vector3 point, Vector3 normal, float severity, float damage, bool hardCrash)
+        private void HandleImpact(Vector3 point, Vector3 normal, float severity, float damage)
         {
             if (normal == Vector3.zero) normal = Vector3.up;
 

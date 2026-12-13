@@ -9,12 +9,12 @@ namespace EcoDron.Gameplay
 {
     public enum LevelRunState { Playing, Won, Lost }
 
-    public enum LevelLoseReason { None, OutOfFuel, Destroyed, TooManyCollisions }
+    public enum LevelLoseReason { None, OutOfFuel, Destroyed }
 
     /// <summary>
     /// Course rules shared by every level:
     /// - Score = drone integrity. It starts at 100% and drops with the force of every impact
-    ///   (scraping along walls wears it down too). 0% or 5 hard crashes = defeat.
+    ///   (scraping along walls wears it down a little too). 0% = defeat.
     /// - Fuel starts at 10 units plus whatever was left over from the previous level, and burns with time.
     /// Created at runtime by <see cref="LevelSessionController"/>, so every level scene gets it automatically.
     /// </summary>
@@ -22,7 +22,6 @@ namespace EcoDron.Gameplay
     public sealed class LevelRunManager : MonoBehaviour
     {
         public const float BaseFuel = 10f;
-        public const int MaxCollisions = 5;
 
         [Header("Combustible")]
         [Tooltip("10 units of fuel last LevelDataSO.timeLimitSeconds multiplied by this factor.")]
@@ -32,22 +31,20 @@ namespace EcoDron.Gameplay
 
         [Header("Impactos (según fuerza)")]
         [Tooltip("Approach speed (m/s) below which a contact is only a harmless tap (sparks, no damage).")]
-        [SerializeField] private float minDamageSpeed = 1.2f;
+        [SerializeField] private float minDamageSpeed = 2f;
         [Tooltip("Approach speed (m/s) that deals the maximum damage.")]
         [SerializeField] private float maxDamageSpeed = 10f;
-        [SerializeField] private float minImpactDamage = 4f;
-        [SerializeField] private float maxImpactDamage = 38f;
-        [Tooltip("Approach speed (m/s) from which an impact counts as a hard crash (max 5).")]
-        [SerializeField] private float hardCrashSpeed = 3f;
+        [SerializeField] private float minImpactDamage = 2f;
+        [SerializeField] private float maxImpactDamage = 15f;
         [Tooltip("Seconds during which another damaging impact is ignored.")]
-        [SerializeField] private float impactCooldown = 0.35f;
+        [SerializeField] private float impactCooldown = 0.5f;
 
         [Header("Roce (scraping)")]
         [Tooltip("Sliding speed (m/s) along a surface from which the drone scrapes and wears.")]
-        [SerializeField] private float minScrapeSpeed = 0.8f;
+        [SerializeField] private float minScrapeSpeed = 1f;
         [Tooltip("Integrity lost per second per m/s of sliding speed.")]
-        [SerializeField] private float scrapeDamagePerSpeed = 1.2f;
-        [SerializeField] private float maxScrapeDamagePerSecond = 8f;
+        [SerializeField] private float scrapeDamagePerSpeed = 0.4f;
+        [SerializeField] private float maxScrapeDamagePerSecond = 2.5f;
 
         private string _levelId;
         private float _secondsPerUnit;
@@ -63,7 +60,6 @@ namespace EcoDron.Gameplay
         public float StartFuel { get; private set; } = BaseFuel;
         public float CarriedFuel { get; private set; }
         public float Integrity { get; private set; } = 100f;
-        public int Collisions { get; private set; }
         public int Score => Mathf.CeilToInt(Integrity);
         public int StarsEarned { get; private set; }
         public float ElapsedSeconds { get; private set; }
@@ -73,8 +69,8 @@ namespace EcoDron.Gameplay
         public event Action<float, float> OnFuelChanged;
         /// <summary>Integrity 0..1, any time it changes.</summary>
         public event Action<float> OnIntegrityChanged;
-        /// <summary>Impact: point, surface normal, severity 0..1, damage taken, counted as hard crash.</summary>
-        public event Action<Vector3, Vector3, float, float, bool> OnImpact;
+        /// <summary>Impact: point, surface normal, severity 0..1, damage taken.</summary>
+        public event Action<Vector3, Vector3, float, float> OnImpact;
         /// <summary>Scrape (every physics step while sliding): point, normal, sliding direction, intensity 0..1.</summary>
         public event Action<Vector3, Vector3, Vector3, float> OnScrape;
         public event Action<LevelRunState> OnStateChanged;
@@ -103,7 +99,7 @@ namespace EcoDron.Gameplay
                 : fallbackSecondsPerUnit;
 
             Debug.Log($"<b><color=#00E5FF>[LevelRun]</color></b> Nivel {_levelId}: combustible inicial {StartFuel:0.0} " +
-                      $"(10 + {CarriedFuel:0.0} heredado), 1 unidad cada {_secondsPerUnit:0.0}s, integridad 100%, máximo {MaxCollisions} choques fuertes.");
+                      $"(10 + {CarriedFuel:0.0} heredado), 1 unidad cada {_secondsPerUnit:0.0}s, integridad 100%.");
         }
 
         private void Start()
@@ -189,21 +185,18 @@ namespace EcoDron.Gameplay
                 // Harmless tap: small sparks only.
                 if (approach > minDamageSpeed * 0.5f)
                 {
-                    OnImpact?.Invoke(point, normal, Mathf.Clamp01(approach / maxDamageSpeed) * 0.5f, 0f, false);
+                    OnImpact?.Invoke(point, normal, Mathf.Clamp01(approach / maxDamageSpeed) * 0.5f, 0f);
                 }
                 return;
             }
 
             _nextImpactTime = Time.time + impactCooldown;
-            float damage = Mathf.Lerp(minImpactDamage, maxImpactDamage, Mathf.Pow(severity, 1.2f));
-            bool hardCrash = approach >= hardCrashSpeed;
-            if (hardCrash) Collisions = Mathf.Min(MaxCollisions, Collisions + 1);
+            float damage = Mathf.Lerp(minImpactDamage, maxImpactDamage, Mathf.Pow(severity, 1.3f));
 
             ApplyDamage(damage);
             Debug.Log($"<b><color=#FF5359>[LevelRun]</color></b> Impacto con '{collision.collider.name}' a {approach:0.0} m/s " +
-                      $"(~{LastImpactForce:0} N): -{damage:0.0}% integridad → {Integrity:0}%" +
-                      (hardCrash ? $" | choque fuerte {Collisions}/{MaxCollisions}" : string.Empty));
-            OnImpact?.Invoke(point, normal, Mathf.Max(severity, 0.08f), damage, hardCrash);
+                      $"(~{LastImpactForce:0} N): -{damage:0.0}% integridad → {Integrity:0}%");
+            OnImpact?.Invoke(point, normal, Mathf.Max(severity, 0.08f), damage);
 
             CheckDefeat();
         }
@@ -240,7 +233,6 @@ namespace EcoDron.Gameplay
         private void CheckDefeat()
         {
             if (Integrity <= 0f) Lose(LevelLoseReason.Destroyed);
-            else if (Collisions >= MaxCollisions) Lose(LevelLoseReason.TooManyCollisions);
         }
 
         /// <summary>Ends the level as a win, computes stars and stores score and leftover fuel.</summary>
