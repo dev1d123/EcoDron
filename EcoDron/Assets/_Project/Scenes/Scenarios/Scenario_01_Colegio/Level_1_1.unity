@@ -2376,6 +2376,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Drone.DroneController
   maxHorizontalSpeed: 6.8
   maxVerticalSpeed: 5.4
+  maxSpeedBoost: 1.5
   accelerationTime: 0.12
   decelerationTime: 0.18
   full3DFlight: 0
@@ -4271,6 +4272,11 @@ MonoBehaviour:
   indicatorRenderer: {fileID: 0}
   idleColor: {r: 0.95, g: 0.72, b: 0.15, a: 1}
   completedColor: {r: 0.15, g: 0.92, b: 0.42, a: 1}
+  magnetMargin: 1.1
+  magnetHeight: 2.5
+  magnetPull: 9
+  magnetMaxAccel: 14
+  insideDamping: 7
 --- !u!23 &1064517851 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -5150152460917579422, guid: 2d53b64c17dc41440bcfa6d709b60f2c, type: 3}
@@ -6791,6 +6797,60 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1365447445}
   m_Mesh: {fileID: 4300000, guid: ac8eab64d1980694a95fe886bf494c30, type: 2}
+--- !u!1 &1374934020
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1374934022}
+  - component: {fileID: 1374934021}
+  m_Layer: 0
+  m_Name: '[Audio_Musica]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1374934021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1374934020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9af697b3f93ba6f41bea98a0f1fcf83e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Gameplay.Scenario02.JardinAmbienceAudio
+  music: {fileID: 8300000, guid: a57f34773ce19884f84d409a9e982a9c, type: 3}
+  musicVolume: 0.25
+  swingLoop: {fileID: 0}
+  carouselLoop: {fileID: 0}
+  propVolume: 0.7
+  nightLoop: {fileID: 0}
+  nightVolume: 0.55
+  musicAtNight: 0.35
+  windClip: {fileID: 0}
+  windVolume: 0.85
+--- !u!4 &1374934022
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1374934020}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1405333031
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11266,3 +11326,4 @@ SceneRoots:
   - {fileID: 819972134}
   - {fileID: 1986071523}
   - {fileID: 1620325526}
+  - {fileID: 1374934022}

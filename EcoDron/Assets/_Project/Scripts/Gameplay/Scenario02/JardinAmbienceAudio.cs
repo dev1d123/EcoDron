@@ -60,6 +60,11 @@ namespace EcoDron.Gameplay.Scenario02
 
         private void Update()
         {
+            // Streamed clips load in the background: a Play() issued before the clip is ready is lost.
+            EnsurePlaying(_music);
+            EnsurePlaying(_night);
+            EnsurePlaying(_wind);
+
             LevelRunManager run = LevelRunManager.Instance;
             bool ended = run != null && run.State != LevelRunState.Playing;
             _endFade = Mathf.MoveTowards(_endFade, ended ? 0.25f : 1f, Time.unscaledDeltaTime * 0.8f);
@@ -93,6 +98,16 @@ namespace EcoDron.Gameplay.Scenario02
                 else if (swingLoop != null && n.StartsWith("Prop_Columpios"))
                     Source3D(t, "SFX_Columpio", swingLoop, 11f);
             }
+        }
+
+        private readonly System.Collections.Generic.HashSet<AudioSource> _started = new System.Collections.Generic.HashSet<AudioSource>();
+
+        private void EnsurePlaying(AudioSource source)
+        {
+            if (source == null || source.clip == null || _started.Contains(source)) return;
+            if (source.isPlaying) { _started.Add(source); return; }
+            if (source.clip.loadState == AudioDataLoadState.Unloaded) source.clip.LoadAudioData();
+            if (source.clip.loadState == AudioDataLoadState.Loaded) source.Play();
         }
 
         private AudioSource Source2D(string sourceName, AudioClip clip, bool loop)

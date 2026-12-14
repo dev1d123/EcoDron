@@ -50,13 +50,49 @@ namespace EcoDron.EditorTools
             Debug.Log("<b>[JardinAudio]</b> Audio del Jardín instalado en los niveles 2.1, 2.2 y 2.3.");
         }
 
+        private const string MusicRoot = "Assets/_Project/Audio/Music/";
+
+        /// <summary>Background music for Chapter 1 (school) and Chapter 3 (river), using the same player as the Jardín.</summary>
+        [MenuItem("EcoDron/Audio/Instalar música de los capítulos 1 y 3")]
+        public static void InstallChapterMusic()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            string previous = EditorSceneManager.GetActiveScene().path;
+
+            ConfigureImport(MusicRoot + "chapter1_music.ogg", true);
+            ConfigureImport(MusicRoot + "chapter3_music.ogg", true);
+            var cap1 = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicRoot + "chapter1_music.ogg");
+            var cap3 = AssetDatabase.LoadAssetAtPath<AudioClip>(MusicRoot + "chapter3_music.ogg");
+            if (cap1 == null || cap3 == null)
+            {
+                Debug.LogError("[Música] Falta chapter1_music.ogg o chapter3_music.ogg en " + MusicRoot);
+                return;
+            }
+
+            const string cap1Scenes = "Assets/_Project/Scenes/Scenarios/Scenario_01_Colegio/";
+            const string cap3Scenes = "Assets/_Project/Scenes/Scenarios/Scenario_03_Rio/";
+            // Chapter 1 already has room ambience, so the music sits a little lower.
+            foreach (string level in new[] { "Level_1_1", "Level_1_2", "Level_1_3" })
+                InstallAt(cap1Scenes + level + ".unity", "[Audio_Musica]", a => { a.music = cap1; a.musicVolume = 0.25f; });
+            foreach (string level in new[] { "Level_3_1", "Level_3_2", "Level_3_3" })
+                InstallAt(cap3Scenes + level + ".unity", "[Audio_Musica]", a => { a.music = cap3; a.musicVolume = 0.33f; });
+
+            if (!string.IsNullOrEmpty(previous)) EditorSceneManager.OpenScene(previous);
+            Debug.Log("<b>[Música]</b> Música instalada en los niveles 1.1-1.3 y 3.1-3.3.");
+        }
+
         private static void Install(string sceneName, System.Action<JardinAmbienceAudio> configure)
         {
-            var scene = EditorSceneManager.OpenScene(Scenes + sceneName + ".unity", OpenSceneMode.Single);
+            InstallAt(Scenes + sceneName + ".unity", HolderName, configure);
+        }
+
+        private static void InstallAt(string scenePath, string holderName, System.Action<JardinAmbienceAudio> configure)
+        {
+            var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             GameObject holder = null;
             foreach (GameObject root in scene.GetRootGameObjects())
-                if (root.name == HolderName) holder = root;
-            if (holder == null) holder = new GameObject(HolderName);
+                if (root.name == holderName) holder = root;
+            if (holder == null) holder = new GameObject(holderName);
 
             var audio = holder.GetComponent<JardinAmbienceAudio>();
             if (audio == null) audio = holder.AddComponent<JardinAmbienceAudio>();

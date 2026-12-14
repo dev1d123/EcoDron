@@ -8098,6 +8098,60 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 2832250006122358947, guid: 7842529b383b5c94dbbc4d180ee34080, type: 3}
+--- !u!1 &299034654
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 299034656}
+  - component: {fileID: 299034655}
+  m_Layer: 0
+  m_Name: '[Audio_Musica]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &299034655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 299034654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9af697b3f93ba6f41bea98a0f1fcf83e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Gameplay.Scenario02.JardinAmbienceAudio
+  music: {fileID: 8300000, guid: ed9238649f381d545a2fce2c71284fc5, type: 3}
+  musicVolume: 0.33
+  swingLoop: {fileID: 0}
+  carouselLoop: {fileID: 0}
+  propVolume: 0.7
+  nightLoop: {fileID: 0}
+  nightVolume: 0.55
+  musicAtNight: 0.35
+  windClip: {fileID: 0}
+  windVolume: 0.85
+--- !u!4 &299034656
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 299034654}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &301156645
 GameObject:
   m_ObjectHideFlags: 0
@@ -74239,3 +74293,4 @@ SceneRoots:
   - {fileID: 1100005769}
   - {fileID: 1463919394}
   - {fileID: 1634664270}
+  - {fileID: 299034656}

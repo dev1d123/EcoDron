@@ -70036,6 +70036,60 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 1728955106460024299, guid: bf24916c30962db408407f8de0978496, type: 3}
   m_PrefabInstance: {fileID: 2051268088}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2057163017
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2057163019}
+  - component: {fileID: 2057163018}
+  m_Layer: 0
+  m_Name: '[Audio_Musica]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2057163018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2057163017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9af697b3f93ba6f41bea98a0f1fcf83e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Gameplay.Scenario02.JardinAmbienceAudio
+  music: {fileID: 8300000, guid: ed9238649f381d545a2fce2c71284fc5, type: 3}
+  musicVolume: 0.33
+  swingLoop: {fileID: 0}
+  carouselLoop: {fileID: 0}
+  propVolume: 0.7
+  nightLoop: {fileID: 0}
+  nightVolume: 0.55
+  musicAtNight: 0.35
+  windClip: {fileID: 0}
+  windVolume: 0.85
+--- !u!4 &2057163019
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2057163017}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2060047392
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -74670,3 +74724,4 @@ SceneRoots:
   - {fileID: 1401044725}
   - {fileID: 360553487}
   - {fileID: 527353110}
+  - {fileID: 2057163019}
