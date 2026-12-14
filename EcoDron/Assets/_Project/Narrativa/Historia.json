@@ -1,0 +1,398 @@
+{
+  "recursos": [
+    {
+      "id": "M01",
+      "ruta": "Objetos/M01_Guacamayo.png"
+    },
+    {
+      "id": "P01A",
+      "ruta": "Personajes/P01A_Vale_Decidida.png"
+    },
+    {
+      "id": "P01B",
+      "ruta": "Personajes/P01B_Vale_Nerviosa.png"
+    },
+    {
+      "id": "P02A",
+      "ruta": "Personajes/P02A_Nico_Sonriente.png"
+    },
+    {
+      "id": "P02B",
+      "ruta": "Personajes/P02B_Nico_Serio.png"
+    },
+    {
+      "id": "P03A",
+      "ruta": "Personajes/P03A_Luz_Entusiasmada.png"
+    },
+    {
+      "id": "P03B",
+      "ruta": "Personajes/P03B_Luz_Preocupada.png"
+    },
+    {
+      "id": "F01",
+      "ruta": "Fondos/F01_Aula_Manana.png"
+    },
+    {
+      "id": "F02",
+      "ruta": "Fondos/F02_Jardines.png"
+    },
+    {
+      "id": "F03",
+      "ruta": "Fondos/F03_Ribera.png"
+    },
+    {
+      "id": "F04",
+      "ruta": "Fondos/F04_Aula_Atardecer.png"
+    },
+    {
+      "id": "M02",
+      "ruta": "Objetos/M02_Primer_Vuelo.png"
+    },
+    {
+      "id": "D01",
+      "ruta": "Detalles/D01_Botella_Jardin.png"
+    },
+    {
+      "id": "D02",
+      "ruta": "Detalles/D02_Botella_Rio.png"
+    },
+    {
+      "id": "D03",
+      "ruta": "Detalles/D03_Rio_Limpio.png"
+    }
+  ],
+  "escenas": [
+    {
+      "id": 1,
+      "titulo": "Tres segundos",
+      "momento": "Antes de 1.1",
+      "pasos": [
+        {
+          "fondo": "Negro",
+          "izq": "",
+          "der": "",
+          "voz": "",
+          "texto": "En Puerto Lupuna, tres escolares han construido un dron que recoge basura. Al menos, esa es la idea.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F01",
+          "izq": "P01B",
+          "der": "P02A",
+          "voz": "Nico",
+          "texto": "¡Récord! La garra aguantó tres segundos.",
+          "rotulo": "Amazonía peruana · Final de la hackatón escolar"
+        },
+        {
+          "fondo": "F01",
+          "izq": "P01B",
+          "der": "P02A",
+          "voz": "Vale",
+          "texto": "Nico, en un minuto empieza la final.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F01",
+          "izq": "P01B",
+          "der": "P02A",
+          "voz": "Nico",
+          "texto": "Entonces nos quedan veinte intentos.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "M02",
+          "izq": "",
+          "der": "",
+          "voz": "Luz",
+          "texto": "No te muevas, Vale… ¡Ahí!",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F01",
+          "izq": "P01A",
+          "der": "P02A",
+          "voz": "Vale",
+          "texto": "¡Por fin! Oye, ¿por qué le pusiste zapatillas al guacamayo?",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F01",
+          "izq": "P01A",
+          "der": "P02A",
+          "voz": "Nico",
+          "texto": "¿Tú has pisado la losa del patio al mediodía?",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F01",
+          "izq": "",
+          "der": "",
+          "voz": "Profesora",
+          "texto": "¡Finalistas! Prueben sus inventos en el colegio, los jardines y el río.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F01",
+          "izq": "",
+          "der": "",
+          "voz": "Profesora",
+          "texto": "A la vuelta tendrán un minuto y una sola foto para convencer al jurado.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F01",
+          "izq": "P01A",
+          "der": "P03A",
+          "voz": "Luz",
+          "texto": "Foto lista. Vale, ya marqué la basura en el mapa.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F01",
+          "izq": "P01A",
+          "der": "P03A",
+          "voz": "Vale",
+          "texto": "Ya, EcoDron. Vamos por otro récord.",
+          "rotulo": ""
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "titulo": "Al otro lado de la reja",
+      "momento": "Antes de 2.1",
+      "pasos": [
+        {
+          "fondo": "F02",
+          "izq": "",
+          "der": "P03B",
+          "voz": "Luz",
+          "texto": "¿Qué hace una zapatilla roja ahí abajo?",
+          "rotulo": ""
+        },
+        {
+          "fondo": "D01",
+          "izq": "",
+          "der": "",
+          "voz": "Nico",
+          "texto": "¡Es mi guacamayo! Esas botellas son de la kermés de ayer.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "D01",
+          "izq": "",
+          "der": "",
+          "voz": "Vale",
+          "texto": "Pero si las juntamos todas en bolsas…",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F02",
+          "izq": "P01B",
+          "der": "P03B",
+          "voz": "Luz",
+          "texto": "¿Quién las guardó antes de que lloviera?",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F02",
+          "izq": "P01B",
+          "der": "P02B",
+          "voz": "Vale",
+          "texto": "Pensé que tú, Nico.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F02",
+          "izq": "P01B",
+          "der": "P02B",
+          "voz": "Nico",
+          "texto": "Y yo que tú.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F02",
+          "izq": "",
+          "der": "P03B",
+          "voz": "Luz",
+          "texto": "Esta canaleta cruza los jardines y desemboca en el río.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F02",
+          "izq": "P01A",
+          "der": "P03B",
+          "voz": "Vale",
+          "texto": "Nico, avísale a la profe. Luz, veamos hasta dónde llegaron.",
+          "rotulo": ""
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "titulo": "Una sola foto",
+      "momento": "Antes de 3.1",
+      "pasos": [
+        {
+          "fondo": "F03",
+          "izq": "",
+          "der": "P03B",
+          "voz": "Luz",
+          "texto": "Todas las mañanas mi mamá saca botellas de esas raíces.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "D02",
+          "izq": "",
+          "der": "",
+          "voz": "Nico",
+          "texto": "Pucha… Una de las nuestras.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "Comparar",
+          "izq": "",
+          "der": "",
+          "voz": "Luz",
+          "texto": "Quiero llevar esta al jurado.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "Comparar",
+          "izq": "",
+          "der": "",
+          "voz": "Vale",
+          "texto": "¿La del río? Pero ahí ni sale EcoDron.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "Comparar",
+          "izq": "",
+          "der": "",
+          "voz": "Luz",
+          "texto": "Mira la del aula. Se ve cómo recogemos la basura. ¿Y en esta?",
+          "rotulo": ""
+        },
+        {
+          "fondo": "Comparar",
+          "izq": "",
+          "der": "",
+          "voz": "Vale",
+          "texto": "Se ve que la dejamos llegar hasta acá.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F03",
+          "izq": "P01B",
+          "der": "P02B",
+          "voz": "Nico",
+          "texto": "Vale, lo de las bolsas lo cuento yo.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "F03",
+          "izq": "P01A",
+          "der": "P02B",
+          "voz": "Vale",
+          "texto": "Lo contamos los tres. Ahora, a limpiar la ribera.",
+          "rotulo": ""
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "titulo": "Un minuto",
+      "momento": "Después de 3.3",
+      "pasos": [
+        {
+          "fondo": "Proyectar",
+          "izq": "",
+          "der": "",
+          "voz": "Profesora",
+          "texto": "Equipo EcoDron, tienen un minuto.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "Proyectar",
+          "izq": "",
+          "der": "P02B",
+          "voz": "Nico",
+          "texto": "Yo dibujé ese guacamayo para la kermés. Y a los tres nos tocaba guardar las bolsas.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "Proyectar",
+          "izq": "P01B",
+          "der": "",
+          "voz": "Vale",
+          "texto": "Las dejamos afuera. Hoy seguimos el camino que hizo la basura con la lluvia.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "Proyectar",
+          "izq": "",
+          "der": "P03B",
+          "voz": "Luz",
+          "texto": "Con la garra de EcoDron sacamos hasta las botellas atrapadas entre las raíces.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "Proyectar",
+          "izq": "P01A",
+          "der": "",
+          "voz": "Vale",
+          "texto": "El lunes pondremos tachos con tapa junto al quiosco. Nosotros haremos el primer turno.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "Proyectar",
+          "izq": "",
+          "der": "P03A",
+          "voz": "Luz",
+          "texto": "Después del próximo aguacero, voy a volver a tomar esa foto.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "Proyectar",
+          "izq": "",
+          "der": "",
+          "voz": "Profesora",
+          "texto": "¿Y qué esperan que salga?",
+          "rotulo": ""
+        },
+        {
+          "fondo": "Proyectar",
+          "izq": "P01A",
+          "der": "",
+          "voz": "Vale",
+          "texto": "La raíz, profe. Solo la raíz.",
+          "rotulo": ""
+        },
+        {
+          "fondo": "Negro",
+          "izq": "",
+          "der": "",
+          "voz": "",
+          "texto": "Dos semanas después · Volvió a llover",
+          "rotulo": ""
+        },
+        {
+          "fondo": "D03",
+          "izq": "",
+          "der": "",
+          "voz": "Nico",
+          "texto": "¿Esa también es para el jurado?",
+          "rotulo": ""
+        },
+        {
+          "fondo": "D03",
+          "izq": "",
+          "der": "",
+          "voz": "Vale",
+          "texto": "No. Esta va en el quiosco.",
+          "rotulo": ""
+        }
+      ]
+    }
+  ]
+}
