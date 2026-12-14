@@ -30,6 +30,7 @@ namespace EcoDron.Interaction
         private bool isTargeted = false;
         private bool isGrabbed = false;
         private Transform currentHook;
+        private CargoHighlight highlight;
 
         public bool IsGrabbed => isGrabbed;
         public Rigidbody Rigidbody => rb;
@@ -45,6 +46,9 @@ namespace EcoDron.Interaction
             spawnPosition = transform.position;
             spawnRotation = transform.rotation;
             baseScale = transform.localScale;
+
+            highlight = GetComponent<CargoHighlight>();
+            if (highlight == null) highlight = gameObject.AddComponent<CargoHighlight>();
 
             if (mainRenderer == null)
             {
@@ -83,6 +87,7 @@ namespace EcoDron.Interaction
             if (isGrabbed) return;
             if (isTargeted == targeted) return;
             isTargeted = targeted;
+            if (highlight != null) highlight.SetTargeted(targeted);
             SetColor(isTargeted ? targetedColor : normalColor, isTargeted ? 0.35f : 0f);
         }
 
@@ -92,6 +97,7 @@ namespace EcoDron.Interaction
             isTargeted = false;
             currentHook = hookTransform;
             transform.localScale = baseScale;
+            if (highlight != null) { highlight.SetTargeted(false); highlight.SetGrabbed(true); }
             SetColor(grabbedColor, 0.15f);
         }
 
@@ -99,7 +105,14 @@ namespace EcoDron.Interaction
         {
             isGrabbed = false;
             currentHook = null;
+            if (highlight != null) highlight.SetGrabbed(false);
             SetColor(normalColor, 0f);
+        }
+
+        /// <summary>Lo llama TrashBinZone al contar el objeto: deja de brillar dentro del tacho.</summary>
+        public void MarkDeposited()
+        {
+            if (highlight != null) highlight.SetDeposited(true);
         }
 
         private void SetColor(Color col, float emissionStrength = 0f)

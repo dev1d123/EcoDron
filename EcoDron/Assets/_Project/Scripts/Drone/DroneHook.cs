@@ -154,6 +154,9 @@ namespace EcoDron.Drone
             CleanUpLegacyProceduralObjects();
             BuildRoboticArmHierarchy();
             SetupAimingVisuals();
+
+            // Marcador en el suelo de dónde caerá lo que lleva la garra.
+            if (GetComponent<CargoDropMarker>() == null) gameObject.AddComponent<CargoDropMarker>();
         }
 
         private void Start()

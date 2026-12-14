@@ -49,6 +49,7 @@ namespace EcoDron.Gameplay
             {
                 Debug.Log($"<b><color=#00FF7F>[TrashBinZone]</color></b> ¡Basura depositada dentro del tacho: <b>{grabbable.name}</b>! Total en tacho: {_depositedItems.Count}");
                 SetIndicatorColor(completedColor);
+                grabbable.MarkDeposited();
                 OnTrashDeposited?.Invoke(grabbable, _depositedItems.Count);
             }
         }

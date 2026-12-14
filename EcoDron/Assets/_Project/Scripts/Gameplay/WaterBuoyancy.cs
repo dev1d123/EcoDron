@@ -19,6 +19,15 @@ namespace EcoDron.Gameplay
 
         internal bool HasOrbit => orbitCenter != null;
 
+        /// <summary>Altura del agua en ese punto (si cae dentro del volumen de agua), para el marcador de caída.</summary>
+        public bool TryGetWaterSurface(Vector3 point, out float surfaceY)
+        {
+            surfaceY = waterLevel;
+            if (waterVolume == null) return false;
+            var b = waterVolume.bounds;
+            return point.x >= b.min.x && point.x <= b.max.x && point.z >= b.min.z && point.z <= b.max.z;
+        }
+
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
