@@ -133,6 +133,16 @@ namespace EcoDron.Drone
             {
                 gameObject.AddComponent<EcoDron.UI.Common.DroneMinimapHUD>();
             }
+
+            // Las paredes invisibles de los límites se muestran como campo de fuerza al acercarse.
+            if (GetComponent<EcoDron.Gameplay.BoundaryWallFx>() == null)
+            {
+                gameObject.AddComponent<EcoDron.Gameplay.BoundaryWallFx>();
+            }
+
+            // Sonidos de juego (motor, garra, depósito, victoria/derrota, alertas) y efectos visuales del dron.
+            if (GetComponent<DroneAudioFx>() == null) gameObject.AddComponent<DroneAudioFx>();
+            if (GetComponent<DroneVisualFx>() == null) gameObject.AddComponent<DroneVisualFx>();
         }
 
         public void SetupRotorHubs()

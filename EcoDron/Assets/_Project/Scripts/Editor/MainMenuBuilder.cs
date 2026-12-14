@@ -442,6 +442,15 @@ namespace EcoDron.EditorTools
             return popup;
         }
 
+        public const string CreditsAudio =
+            "<b>Música</b> (Kevin MacLeod, incompetech.com · CC BY 4.0)\n" +
+            "<size=80%>\"Hyperfun\" · \"The Forest and the Trees\" · \"That Zen Moment\"</size>\n" +
+            "<b>Efectos de sonido</b>\n" +
+            "<size=80%>\"swing.mp3\" morgantj · \"NC Night Forest\" Lasdimot (freesound.org · CC BY 4.0)\n" +
+            "Carrusel: ZapSplat (CC0) · Viento: SFX Mint\n" +
+            "Freesound CC0: simeonradivoev, Jofae, plasterbrain, KeshaFilm, LordForklift,\n" +
+            "qubodup, 1bob, Beetlemuse, Mountain_Man, Kinoton</size>";
+
         private static UIPopupWindow CreateCreditsPopup(
             Transform parent,
             MainMenuController controller,
@@ -462,7 +471,8 @@ namespace EcoDron.EditorTools
                 "• Marco Ramiro Quispe Flores\n" +
                 "• David Alfredo Huamani Ollachica\n\n" +
                 "<b>Tecnología</b>\n" +
-                "Desarrollado en Unity 6 (URP) con TextMeshPro e Input System.";
+                "Desarrollado en Unity 6 (URP) con TextMeshPro e Input System.\n\n" +
+                CreditsAudio;
 
             CreateLabel("CreditsText", card.transform, regularFont, creditsBody, 24f, SlateTextColor, TextAlignmentOptions.Center,
                 new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(56f, 40f), new Vector2(-56f, -116f));

@@ -4769,7 +4769,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4282069526
   m_fontColor: {r: 0.08627451, g: 0.19607843, b: 0.23137255, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -4782,7 +4782,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -7826,7 +7826,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "<b>EcoDron: Misi\xF3n Limpieza</b>\nJuego educativo de recolecci\xF3n y cuidado ambiental.\n\n<b>Equipo de Desarrollo</b>\n\u2022 Christopher Brad Del Castillo Montoya\n\u2022 Julio Rub\xE9n Chura Acabaan\n\u2022 Marco Ramiro Quispe Flores\n\u2022 David Alfredo Huamani Ollachica\n\n<b>Tecnolog\xEDa</b>\nDesarrollado en Unity 6 (URP) con TextMeshPro e Input System."
+  m_text: "<b>EcoDron: Misi\xF3n Limpieza</b>\nJuego educativo de recolecci\xF3n y cuidado ambiental.\n\n<b>Equipo de Desarrollo</b>\n\u2022 Christopher Brad Del Castillo Montoya\n\u2022 Julio Rub\xE9n Chura Acabaan\n\u2022 Marco Ramiro Quispe Flores\n\u2022 David Alfredo Huamani Ollachica\n\n<b>Tecnolog\xEDa</b>\nDesarrollado en Unity 6 (URP) con TextMeshPro e Input System.\n\n<b>M\xFAsica</b> (Kevin MacLeod, incompetech.com \xB7 CC BY 4.0)\n<size=80%>\"Hyperfun\" \xB7 \"The Forest and the Trees\" \xB7 \"That Zen Moment\"</size>\n<b>Efectos de sonido</b>\n<size=80%>\"swing.mp3\" morgantj \xB7 \"NC Night Forest\" Lasdimot (freesound.org \xB7 CC BY 4.0)\nCarrusel: ZapSplat (CC0) \xB7 Viento: SFX Mint\nFreesound CC0: simeonradivoev, Jofae, plasterbrain, KeshaFilm, LordForklift,\nqubodup, 1bob, Beetlemuse, Mountain_Man, Kinoton</size>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d83fbf2bbf718fd449976ebea812e2ec, type: 2}
   m_sharedMaterial: {fileID: -4898960643321014305, guid: d83fbf2bbf718fd449976ebea812e2ec, type: 2}
@@ -7835,7 +7835,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4282069526
   m_fontColor: {r: 0.08627451, g: 0.19607843, b: 0.23137255, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -7848,17 +7848,17 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
+  m_fontSize: 19.3
   m_fontSizeBase: 24
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 13
+  m_fontSizeMax: 22
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512

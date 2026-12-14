@@ -46,6 +46,8 @@ namespace EcoDron.Gameplay.Scenario02
         private Vector3[] _swirlBasePositions;
         private float _cycleTime;
         private float _currentNormalizedGust;
+        public float NormalizedGust => _currentNormalizedGust;
+        public bool IsGustWarning => _isWarning;
         private bool _isWarning;
 
         private void Start()

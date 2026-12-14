@@ -22052,6 +22052,60 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1480779870287605796, guid: b828e1c8cbcd1c04eaebf591640a4da4, type: 3}
   m_PrefabInstance: {fileID: 1661546057}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1665385490
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1665385492}
+  - component: {fileID: 1665385491}
+  m_Layer: 0
+  m_Name: '[Audio_Jardin]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1665385491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1665385490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9af697b3f93ba6f41bea98a0f1fcf83e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Gameplay.Scenario02.JardinAmbienceAudio
+  music: {fileID: 8300000, guid: 020151d1df1206042a2cc550ee807a29, type: 3}
+  musicVolume: 0.35
+  swingLoop: {fileID: 0}
+  carouselLoop: {fileID: 0}
+  propVolume: 0.7
+  nightLoop: {fileID: 0}
+  nightVolume: 0.55
+  musicAtNight: 0.35
+  windClip: {fileID: 8300000, guid: 3445066b3f916334ca74ff42de723383, type: 3}
+  windVolume: 0.85
+--- !u!4 &1665385492
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1665385490}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1672097072
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -28979,3 +29033,4 @@ SceneRoots:
   - {fileID: 1587453004}
   - {fileID: 1816443753}
   - {fileID: 1709905443}
+  - {fileID: 1665385492}

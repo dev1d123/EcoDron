@@ -4594,6 +4594,60 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8308236146364494807, guid: 20993e868dc80734ea21e2c77f9bfc93, type: 3}
   m_PrefabInstance: {fileID: 421830184}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &435468082
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 435468084}
+  - component: {fileID: 435468083}
+  m_Layer: 0
+  m_Name: '[Audio_Jardin]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &435468083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 435468082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9af697b3f93ba6f41bea98a0f1fcf83e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Gameplay.Scenario02.JardinAmbienceAudio
+  music: {fileID: 8300000, guid: 31905beed3dc010429caca08e8760815, type: 3}
+  musicVolume: 0.35
+  swingLoop: {fileID: 0}
+  carouselLoop: {fileID: 0}
+  propVolume: 0.7
+  nightLoop: {fileID: 8300000, guid: 0f0e79b8778004c459e4e77bd4f8be38, type: 3}
+  nightVolume: 0.55
+  musicAtNight: 0.35
+  windClip: {fileID: 0}
+  windVolume: 0.85
+--- !u!4 &435468084
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 435468082}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &439630080
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26286,3 +26340,4 @@ SceneRoots:
   - {fileID: 326558880}
   - {fileID: 865619250}
   - {fileID: 1307606361}
+  - {fileID: 435468084}

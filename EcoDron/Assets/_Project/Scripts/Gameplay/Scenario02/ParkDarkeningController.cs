@@ -41,6 +41,7 @@ namespace EcoDron.Gameplay.Scenario02
         [Header("Debug / Preview")]
         [Range(0f, 1f)]
         [SerializeField] private float normalizedDarkness;
+        public float NormalizedDarkness => normalizedDarkness;
 
         private float _elapsed;
 
