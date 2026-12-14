@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e528c51cfaffeed14bdadc3d30d11b3e, type: 3}
+  m_Name: EcoDronStoryCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Narrativa.EcoDronStoryCatalog
+  historia: {fileID: 4900000, guid: 4afb3c02ae65bf9508e1f914483a7291, type: 3}
+  regular: {fileID: 11400000, guid: d83fbf2bbf718fd449976ebea812e2ec, type: 2}
+  bold: {fileID: 11400000, guid: 2c66429f82a8583448bb2faa3eb2dbe4, type: 2}
+  ids:
+  - M01
+  - P01A
+  - P01B
+  - P02A
+  - P02B
+  - P03A
+  - P03B
+  - F01
+  - F02
+  - F03
+  - F04
+  - M02
+  - D01
+  - D02
+  - D03
+  sprites:
+  - {fileID: 21300000, guid: 6536a0e33b72363c1acd9f41b374b7a1, type: 3}
+  - {fileID: 21300000, guid: 7f4e29a95ab2cc0c7be498c1de1a7a5e, type: 3}
+  - {fileID: 21300000, guid: 2f45f18e75bdf2943bcd18f176eb1f7c, type: 3}
+  - {fileID: 21300000, guid: faadb55d0365992e49a6ce3f800f4a9b, type: 3}
+  - {fileID: 21300000, guid: 13bc122b393212a9982490a0077d3b49, type: 3}
+  - {fileID: 21300000, guid: 49ef77822bd79dbba8d748bfd1d3681f, type: 3}
+  - {fileID: 21300000, guid: 7eef2966a6b26d6179a606ec3d8cece0, type: 3}
+  - {fileID: 21300000, guid: 63617e4cf7767440bb069ebcdcee1308, type: 3}
+  - {fileID: 21300000, guid: b5e0b9c7822e8d3409ab0b3cde368fcc, type: 3}
+  - {fileID: 21300000, guid: ff545b8636328fce69268daabab9035a, type: 3}
+  - {fileID: 21300000, guid: f48a8676afc76aa4aaf670322654bc20, type: 3}
+  - {fileID: 21300000, guid: 1f786077d18628da897b64774d464c7b, type: 3}
+  - {fileID: 21300000, guid: 80b884245c07b3df8ab7ac5b0c588e17, type: 3}
+  - {fileID: 21300000, guid: e305ef77c5bb56153ab9297b49ec1628, type: 3}
+  - {fileID: 21300000, guid: 6410b9702b5e85b79b22038558259a4d, type: 3}
