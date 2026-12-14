@@ -128,6 +128,11 @@ namespace EcoDron.Drone
             {
                 gameObject.AddComponent<EcoDron.UI.Common.DroneAltimeterHUD>();
             }
+
+            if (GetComponent<EcoDron.UI.Common.DroneMinimapHUD>() == null)
+            {
+                gameObject.AddComponent<EcoDron.UI.Common.DroneMinimapHUD>();
+            }
         }
 
         public void SetupRotorHubs()

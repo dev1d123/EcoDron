@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace EcoDron.Interaction
@@ -31,6 +33,41 @@ namespace EcoDron.Interaction
         private bool isGrabbed = false;
         private Transform currentHook;
         private CargoHighlight highlight;
+        private bool isDeposited;
+
+        /// <summary>Objetos recogibles activos (para el minimapa).</summary>
+        public static readonly List<GrabbableObject> All = new List<GrabbableObject>();
+        /// <summary>Se dispara cuando el dron empieza (true) o deja (false) de llevar algo.</summary>
+        public static event Action<bool> CarryingChanged;
+        public static bool AnyCarried => s_carried > 0;
+        private static int s_carried;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            All.Clear();
+            s_carried = 0;
+            CarryingChanged = null;
+        }
+
+        public bool IsDeposited => isDeposited;
+
+        private void OnEnable()
+        {
+            if (!All.Contains(this)) All.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            All.Remove(this);
+            if (isGrabbed) SetCarried(false);
+        }
+
+        private void SetCarried(bool carried)
+        {
+            s_carried = Mathf.Max(0, s_carried + (carried ? 1 : -1));
+            CarryingChanged?.Invoke(s_carried > 0);
+        }
 
         public bool IsGrabbed => isGrabbed;
         public Rigidbody Rigidbody => rb;
@@ -93,6 +130,8 @@ namespace EcoDron.Interaction
 
         public void OnGrabbed(Transform hookTransform)
         {
+            if (!isGrabbed) SetCarried(true);
+            isDeposited = false;
             isGrabbed = true;
             isTargeted = false;
             currentHook = hookTransform;
@@ -103,6 +142,7 @@ namespace EcoDron.Interaction
 
         public void OnReleased()
         {
+            if (isGrabbed) SetCarried(false);
             isGrabbed = false;
             currentHook = null;
             if (highlight != null) highlight.SetGrabbed(false);
@@ -112,6 +152,7 @@ namespace EcoDron.Interaction
         /// <summary>Lo llama TrashBinZone al contar el objeto: deja de brillar dentro del tacho.</summary>
         public void MarkDeposited()
         {
+            isDeposited = true;
             if (highlight != null) highlight.SetDeposited(true);
         }
 

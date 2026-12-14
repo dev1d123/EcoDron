@@ -29,6 +29,11 @@ namespace EcoDron.Drone
         private readonly RaycastHit[] _hits = new RaycastHit[32];
         private readonly Collider[] _overlap = new Collider[16];
 
+        /// <summary>Dónde caería lo que lleva la garra (para el minimapa).</summary>
+        public bool HasTarget { get; private set; }
+        public Vector3 TargetPoint { get; private set; }
+        public bool TargetIntoBin { get; private set; }
+
         private void Awake()
         {
             _hook = GetComponent<DroneHook>();
@@ -43,6 +48,7 @@ namespace EcoDron.Drone
         private void LateUpdate()
         {
             var cargo = _hook != null ? _hook.AttachedCargo : null;
+            HasTarget = false;
             if (cargo == null || !cargo.isActiveAndEnabled) { Show(false); return; }
             if (_markerGo == null) Create();
             if (_markerGo == null) return;
@@ -60,6 +66,9 @@ namespace EcoDron.Drone
             }
 
             Show(true);
+            HasTarget = true;
+            TargetPoint = point;
+            TargetIntoBin = intoBin;
             float radius = Mathf.Clamp(Mathf.Max(b.extents.x, b.extents.z) * 1.15f + 0.2f, 0.45f, 1.6f);
             var t = _markerGo.transform;
             t.position = point + normal * 0.03f;
