@@ -240,8 +240,8 @@ namespace EcoDron.EditorTools
                 else if (t.name == "Losa_Superficie_Azul") BoxUV(r, losa, 3.0f, scene.name);
                 else if (t.name.StartsWith("Linea") || t.name.StartsWith("Area") || t.name == "Marca_Centro") BoxUV(r, linea, 2.0f, scene.name);
             }
-            Replace(Child(suelo, "Arco_Multiuso_Oeste"), refs, "Patio_1_3", "Cap1_Arco_Multiuso", Vector3.zero, 0f);
-            Replace(Child(suelo, "Arco_Multiuso_Este"), refs, "Patio_1_3", "Cap1_Arco_Multiuso", Vector3.zero, 180f);
+            Replace(Child(suelo, "Arco_Multiuso_Oeste"), refs, "Patio_1_3", "Cap1_Arco_Multiuso", Vector3.zero, 180f); // FBX llega espejado en X: 180° deja el aro mirando a la cancha
+            Replace(Child(suelo, "Arco_Multiuso_Este"), refs, "Patio_1_3", "Cap1_Arco_Multiuso", Vector3.zero, 0f);
             MarkStatic(suelo);
 
             // ---------- Pabellón, pórtico y asta ----------

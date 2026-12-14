@@ -254,7 +254,7 @@ namespace EcoDron.EditorTools
             CreateCube("Red_Fondo", new Vector3(-facingSignX * 2.25f, 1.70f, 0f), new Vector3(0.08f, 3.35f, 6.10f), m.netWhite, g, false);
 
             // Tall overhead basketball post, backboard (Y = 6.8m) & red hoop
-            CreateCube("Mastil_Basquet", new Vector3(-facingSignX * 1.0f, 3.55f, 0f), new Vector3(0.32f, 7.10f, 0.32f), m.steelFrame, g, true);
+            CreateCube("Mastil_Basquet", new Vector3(-facingSignX * 2.6f, 3.55f, 0f), new Vector3(0.32f, 7.10f, 0.32f), m.steelFrame, g, true);
             CreateCube("Brazo_Basquet", new Vector3(-facingSignX * 0.28f, 6.75f, 0f), new Vector3(1.50f, 0.26f, 0.26f), m.steelFrame, g, false);
             CreateCube("Tablero_Basquet", new Vector3(facingSignX * 0.44f, 6.85f, 0f), new Vector3(0.16f, 1.95f, 3.05f), m.peruWhite, g, true);
             CreateCube("Marco_Tablero", new Vector3(facingSignX * 0.53f, 6.62f, 0f), new Vector3(0.04f, 0.80f, 1.12f), m.peruRed, g, false);

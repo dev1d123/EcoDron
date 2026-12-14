@@ -29,6 +29,10 @@ namespace EcoDron.Gameplay
         [Tooltip("Seconds per fuel unit when the level has no LevelDataSO.")]
         [SerializeField] private float fallbackSecondsPerUnit = 15f;
 
+        [Header("Resistencia")]
+        [Tooltip("Durability of the drone: every hit and scrape deals damage / this value. 3 = triple health.")]
+        [SerializeField] private float durabilityMultiplier = 3f;
+
         [Header("Impactos (según fuerza)")]
         [Tooltip("Approach speed (m/s) below which a contact is only a harmless tap (sparks, no damage).")]
         [SerializeField] private float minDamageSpeed = 2f;
@@ -191,7 +195,7 @@ namespace EcoDron.Gameplay
             }
 
             _nextImpactTime = Time.time + impactCooldown;
-            float damage = Mathf.Lerp(minImpactDamage, maxImpactDamage, Mathf.Pow(severity, 1.3f));
+            float damage = Mathf.Lerp(minImpactDamage, maxImpactDamage, Mathf.Pow(severity, 1.3f)) / Durability;
 
             ApplyDamage(damage);
             Debug.Log($"<b><color=#FF5359>[LevelRun]</color></b> Impacto con '{collision.collider.name}' a {approach:0.0} m/s " +
@@ -213,12 +217,14 @@ namespace EcoDron.Gameplay
             float speed = sliding.magnitude;
             if (speed < minScrapeSpeed) return;
 
-            float damage = Mathf.Min(speed * scrapeDamagePerSpeed, maxScrapeDamagePerSecond) * Time.fixedDeltaTime;
+            float damage = Mathf.Min(speed * scrapeDamagePerSpeed, maxScrapeDamagePerSecond) * Time.fixedDeltaTime / Durability;
             ApplyDamage(damage);
             OnScrape?.Invoke(point, normal, sliding / speed, Mathf.InverseLerp(minScrapeSpeed, 6f, speed));
 
             CheckDefeat();
         }
+
+        private float Durability => Mathf.Max(0.1f, durabilityMultiplier);
 
         private void ApplyDamage(float damage)
         {

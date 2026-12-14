@@ -16,6 +16,9 @@ namespace EcoDron.Drone
         [Tooltip("Maximum vertical climb/descent speed (W/S)")]
         [SerializeField] private float maxVerticalSpeed = 8f;
 
+        [Tooltip("Global boost over each level's max speeds (horizontal and vertical). 1.5 = +50%.")]
+        [SerializeField] private float maxSpeedBoost = 1.5f;
+
         [Tooltip("Time in seconds to reach full speed (lower = more responsive)")]
         [SerializeField] private float accelerationTime = 0.12f;
 
@@ -103,6 +106,9 @@ namespace EcoDron.Drone
 
         private void Awake()
         {
+            maxHorizontalSpeed *= Mathf.Max(0.1f, maxSpeedBoost);
+            maxVerticalSpeed *= Mathf.Max(0.1f, maxSpeedBoost);
+
             rb = GetComponent<Rigidbody>();
             hook = GetComponent<DroneHook>();
             rb.useGravity = false;

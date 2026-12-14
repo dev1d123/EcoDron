@@ -373,7 +373,7 @@ Transform:
   m_GameObject: {fileID: 46603697}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -41.5, y: 15, z: 15}
+  m_LocalPosition: {x: -58.1, y: 17.5, z: 15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -398,7 +398,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2, y: 36, z: 68}
+  m_Size: {x: 2, y: 41, z: 95.2}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &50034918
 PrefabInstance:
@@ -2668,7 +2668,7 @@ Transform:
   m_GameObject: {fileID: 248939538}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 15, z: 44}
+  m_LocalPosition: {x: 0, y: 17.5, z: 55.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2693,7 +2693,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 85, y: 36, z: 2}
+  m_Size: {x: 119, y: 41, z: 2}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &250826763
 PrefabInstance:
@@ -3338,7 +3338,7 @@ Transform:
   m_GameObject: {fileID: 323874455}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 28, z: 15}
+  m_LocalPosition: {x: 0, y: 33, z: 15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3363,7 +3363,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 85, y: 2, z: 68}
+  m_Size: {x: 119, y: 2, z: 95.2}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &326912483
 PrefabInstance:
@@ -8856,6 +8856,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EcoDron.Drone.DroneController
   maxHorizontalSpeed: 10
   maxVerticalSpeed: 10
+  maxSpeedBoost: 1.5
   accelerationTime: 0.12
   decelerationTime: 0.18
   full3DFlight: 1
@@ -22137,7 +22138,7 @@ Transform:
   m_GameObject: {fileID: 1977234472}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 41.5, y: 15, z: 15}
+  m_LocalPosition: {x: 58.1, y: 17.5, z: 15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22162,7 +22163,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2, y: 36, z: 68}
+  m_Size: {x: 2, y: 41, z: 95.2}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1979484707
 GameObject:
@@ -22617,7 +22618,7 @@ Transform:
   m_GameObject: {fileID: 2000294840}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 15, z: -15}
+  m_LocalPosition: {x: 0, y: 17.5, z: -27}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22642,7 +22643,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 85, y: 36, z: 2}
+  m_Size: {x: 119, y: 41, z: 2}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2006576225
 GameObject:
